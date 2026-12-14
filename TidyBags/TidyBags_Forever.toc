@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: Tidy Bags
+## Notes: Sorts your Bagnon or Baganator bags and bank on open, then lines up junk cheapest first and food weakest first.
+## Author: Myst Demeanour
+## Version: 2.0.0
+## OptionalDeps: Bagnon, Baganator, Syndicator
+## SavedVariables: TidyBagsDB, BagnonAutoSortDB
+## IconTexture: Interface\Icons\INV_Misc_Bag_08
+
+TidyBags.lua

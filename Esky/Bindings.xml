@@ -1,0 +1,22 @@
+<Bindings>
+    <!-- BuffThanks -->
+    <Binding name="CLICK BuffThanksKeyButton:LeftButton" header="BUFFTHANKS" category="ADDONS">
+    </Binding>
+    <!-- EmoteRoulette -->
+    <Binding name="CLICK EmoteRouletteButton_thanks:LeftButton" header="EMOTEROULETTE" category="ADDONS">
+    </Binding>
+    <Binding name="CLICK EmoteRouletteButton_rude:LeftButton" header="EMOTEROULETTE" category="ADDONS">
+    </Binding>
+    <Binding name="CLICK EmoteRouletteButton_respect:LeftButton" header="EMOTEROULETTE" category="ADDONS">
+    </Binding>
+    <Binding name="CLICK EmoteRouletteButton_hello:LeftButton" header="EMOTEROULETTE" category="ADDONS">
+    </Binding>
+    <Binding name="CLICK EmoteRouletteButton_cheer:LeftButton" header="EMOTEROULETTE" category="ADDONS">
+    </Binding>
+    <Binding name="CLICK EmoteRouletteButton_flirt:LeftButton" header="EMOTEROULETTE" category="ADDONS">
+    </Binding>
+    <Binding name="CLICK EmoteRouletteButton_silly:LeftButton" header="EMOTEROULETTE" category="ADDONS">
+    </Binding>
+    <Binding name="CLICK EmoteRouletteButton_sorry:LeftButton" header="EMOTEROULETTE" category="ADDONS">
+    </Binding>
+</Bindings>

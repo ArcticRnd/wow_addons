@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: Guild Rank Highlight
+## Notes: Highlights nearby guild members' nameplates, colour coded by guild rank.
+## Author: Myst Demeanour
+## Version: 1.3.0
+## SavedVariables: GuildRankHighlightDB
+## OptionalDeps: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0
+## Category: Social
+## IconTexture: Interface\Icons\Ability_Warrior_BattleShout
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+Core.lua
+Settings.lua
+Config.lua

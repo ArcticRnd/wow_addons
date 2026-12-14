@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: Rage Advisor
+## Notes: Tells warriors which button to smash right now: Overpower, Execute, Revenge, interrupts and more.
+## Author: Myst Demeanour
+## Version: 1.1.0
+## SavedVariables: RageAdvisorDB
+## OptionalDeps: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0
+## Category: Combat
+## IconTexture: Interface\Icons\Ability_Warrior_InnerRage
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+Core.lua
+Display.lua
+Config.lua

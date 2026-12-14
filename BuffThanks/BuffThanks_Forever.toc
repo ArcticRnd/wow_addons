@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: Buff Thanks
+## Notes: Notices when a kind stranger buffs you and thanks them. Custom message per buff.
+## Author: Myst Demeanour
+## Version: 1.3.0
+## SavedVariables: BuffThanksDB
+## OptionalDeps: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0
+## Category: Social
+## IconTexture: Interface\Icons\Spell_Holy_WordFortitude
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+Core.lua
+Toast.lua
+Config.lua

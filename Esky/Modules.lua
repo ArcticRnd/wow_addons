@@ -1,0 +1,118 @@
+-- Esky: what's in the esky. One entry per module, in the order the hub lists them.
+--   standalone  folder name of the separate addon (defaults to the key). If that
+--               addon is running, the module naps and the standalone wins.
+--   sv/svChar   the module's saved variables (account / per character)
+--   hosts       addons it needs, any one of them will do
+--   class       only loads on this class
+--   check       function() -> ok, why; false keeps it asleep on this client
+--   settings    slash command the hub's Settings button runs, or
+--   options     simple switches the hub draws itself (for the tiny ones)
+
+local _, Esky = ...
+
+Esky:Define("PewMeter", {
+    title = "Pew Meter", version = "1.3.0", slash = "/pew",
+    icon = "Interface\\Icons\\Spell_Nature_Lightning",
+    blurb = "Tiny personal fight meter: DPS, healing, mana and damage taken by ability.",
+    sv = { "PewMeterDB" },
+    settings = "/pew config",
+    check = function()
+        if C_DamageMeter and C_DamageMeter.GetCombatSessionSourceFromType then return true end
+        return false, "needs the built-in damage meter (retail only)"
+    end,
+})
+
+Esky:Define("BuffThanks", {
+    title = "Buff Thanks", version = "1.3.0", slash = "/bth",
+    icon = "Interface\\Icons\\Spell_Holy_WordFortitude",
+    blurb = "Thanks kind strangers who buff you, with a message per buff.",
+    sv = { "BuffThanksDB" },
+    settings = "/bth",
+})
+
+Esky:Define("GuildRankHighlight", {
+    title = "Guild Rank Highlight", version = "1.3.0", slash = "/grh",
+    icon = "Interface\\Icons\\Achievement_GuildPerk_EverybodysFriend",
+    blurb = "Colours guildies' nameplates by guild rank.",
+    sv = { "GuildRankHighlightDB" },
+    settings = "/grh",
+})
+
+Esky:Define("KillsToLevel", {
+    title = "Kills To Level", version = "1.1.0", slash = "/ktl",
+    icon = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",
+    blurb = "Adds \"Kills to level: N\" to mob tooltips.",
+    svChar = { "KillsToLevelDB" },
+    options = {
+        { type = "button", label = "How much have you learnt?", slash = "/ktl" },
+        { type = "button", label = "Forget every mob", slash = "/ktl reset" },
+    },
+})
+
+Esky:Define("RageAdvisor", {
+    title = "Rage Advisor", version = "1.1.0", slash = "/ra",
+    icon = "Interface\\Icons\\Ability_Warrior_InnerRage",
+    blurb = "Tells warriors which button to smash right now.",
+    sv = { "RageAdvisorDB" },
+    class = "WARRIOR",
+    settings = "/ra",
+})
+
+Esky:Define("GoblinGrind", {
+    title = "Goblin Grind", version = "1.4.0", slash = "/grind",
+    icon = "Interface\\Icons\\INV_Misc_Coin_02",
+    blurb = "Crafting profit and the cheapest skill-ups, priced by Auctionator.",
+    sv = { "GoblinGrindDB" }, svChar = { "GoblinGrindCharDB" },
+    hosts = { "Auctionator", "TradeSkillMaster" }, hostLabel = "Auctionator",
+    settings = "/grind config",
+})
+
+Esky:Define("LootCount", {
+    title = "Loot Count", version = "1.0.0", slash = "/lcount",
+    icon = "Interface\\Icons\\INV_Misc_Bag_10",
+    blurb = "Adds your new total to loot lines: [Light Leather]x2 (22).",
+    sv = { "LootCountDB" },
+    options = {
+        { type = "toggle", key = "enabled", label = "Add counts to loot messages" },
+        { type = "toggle", key = "bank", label = "Include the bank",
+          tooltip = "Bank totals only update after you've opened your bank this session." },
+        { type = "toggle", key = "gear", label = "Count gear and other one-per-slot items too" },
+    },
+})
+
+Esky:Define("EmoteRoulette", {
+    title = "Emote Roulette", version = "1.1.0", slash = "/emo",
+    icon = "Interface\\Icons\\Spell_Magic_PolymorphChicken",
+    blurb = "A button per mood that fires a random emote at your friendly target.",
+    sv = { "EmoteRouletteDB" },
+    settings = "/emo config",
+})
+
+Esky:Define("TidyBags", {
+    title = "Tidy Bags", version = "2.0.0", slash = "/tidy",
+    icon = "Interface\\Icons\\INV_Misc_Bag_08",
+    blurb = "Sorts your Bagnon or Baganator bags and bank every time you open them, junk and food lowest first.",
+    sv = { "TidyBagsDB", "BagnonAutoSortDB" },
+    hosts = { "Bagnon", "Baganator" }, hostLabel = "Bagnon or Baganator",
+    options = {
+        { type = "toggle", key = "enabled", label = "Sort when I open my bags" },
+        { type = "toggle", key = "inventory", label = "Sort my bags" },
+        { type = "toggle", key = "bank", label = "Sort my bank" },
+        { type = "toggle", key = "shops", label = "Not while a vendor, mailbox, AH or trade is open" },
+        { type = "toggle", key = "junk", label = "Junk cheapest stack first" },
+        { type = "toggle", key = "food", label = "Food & drink lowest level first" },
+        { type = "toggle", key = "chatty", label = "Say so in chat every time" },
+        { type = "button", label = "Sort open bags now", slash = "/tidy now" },
+        { type = "note", text = "Cooldown between sorts: /tidy cd <seconds>" },
+    },
+})
+
+
+Esky:Define("UltimateShaman", {
+    title = "Ultimate Shaman", version = "0.2.0", slash = "/ush",
+    icon = "Interface\\AddOns\\Esky\\Modules\\UltimateShaman\\Media\\Icon",
+    blurb = "Shaman module for Ultimate Combat: alerts, imbue nags, totem timers.",
+    sv = { "UltimateShamanDB" },
+    hosts = { "UltimateCombat" }, hostLabel = "Ultimate Combat (WoW Forever)",
+    settings = "/ush",
+})

@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: Emote Roulette
+## Notes: A button per mood (thanks, rude, respect and friends). Click one and fire a random emote at your friendly target.
+## Author: Myst Demeanour
+## Version: 1.1.0
+## SavedVariables: EmoteRouletteDB
+## OptionalDeps: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0
+## IconTexture: Interface\Icons\Spell_Magic_PolymorphChicken
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+Core.lua
+Bar.lua
+Config.lua

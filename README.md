@@ -1,0 +1,43 @@
+# WoW Addons by Myst Demeanour
+
+Home-made World of Warcraft addons, built to scratch my own itches and shared in case they scratch yours. Every addon ships two TOC files, so one folder works on both clients:
+
+- `<Name>.toc` for retail (Midnight, interface 120107 / 120200)
+- `<Name>_Forever.toc` for WoW Forever (interface 16001)
+
+The exception is Ultimate Shaman: it plugs into the third-party Ultimate Combat addon, which is Forever-only, so it ships one TOC at interface 16001.
+
+Want the lot in one go? [Esky](Esky/) bundles most of them as modules you can switch on or off from one window, with one minimap button.
+
+| Addon | Version | Slash | What it does |
+| --- | --- | --- | --- |
+| [Buff Thanks](BuffThanks/) | 1.3.0 | `/bth` | Notices when a kind stranger buffs you and thanks them, with a custom message per buff. |
+| [Guild Rank Highlight](GuildRankHighlight/) | 1.3.0 | `/grh` | Highlights nearby guild members' nameplates, colour coded by guild rank. |
+| [Kills To Level](KillsToLevel/) | 1.1.0 | `/ktl` | Adds "Kills to level: N" to mob tooltips and learns XP per kill as you go. |
+| [Rage Advisor](RageAdvisor/) | 1.1.0 | `/ra` | Tells warriors which button to smash right now: Overpower, Execute, Revenge, interrupts and more. |
+| [Loot Count](LootCount/) | 1.0.0 | `/lcount` | Adds your new total to your loot messages: [Light Leather]x2 (22). |
+| [Pew Meter](PewMeter/) | 1.3.0 | `/pew` | Tiny personal fight meter: DPS, healing, mana spent, damage taken and kills by ability, plus your last 5 fights. Just you. |
+| [Goblin Grind](GoblinGrind/) | 1.4.0 | `/grind` | Uses Auctionator prices and your professions to show what makes money, how many you can make from your bags and bank, and the cheapest way to skill up. |
+| [Ultimate Shaman](UltimateShaman/) | 0.2.0 | `/ush` | Unofficial shaman class module for Ultimate Combat (Forever only, needs Ultimate Combat installed): interrupt, Purge and Flame Shock alerts, shield and weapon imbue nags (scroll the mouse wheel to cast what is missing), totem timers. |
+| [Emote Roulette](EmoteRoulette/) | 1.1.0 | `/emo` | A button per mood (thanks, rude, respect, hello, cheer, flirt, silly, sorry) that fires a random emote at your friendly target. |
+| [Tidy Bags](TidyBags/) | 2.0.0 | `/tidy` | Sorts your Bagnon or Baganator bags and bank every time you open them, then lines up junk cheapest first and food weakest first. |
+| [Guild Nigerian Prince Scam Lotto](GuildNigerianPrinceScamLotto/) | 1.0.0 | `/lotto` | Guild lotto through your mailbox: guildies mail gold with "lotto" in the subject, get a ticket per gold, and a dramatic draw posts 1st, 2nd and 3rd to guild chat. Standalone only, not in Esky. |
+| [Esky](Esky/) | 1.1.1 | `/esky` | Everything above except the lotto, in one folder, packed on ice: tick the modules you want in one window, one minimap button. Standalone copies win if they're also installed. |
+
+## Installing
+
+Grab the zip for the addon you want from the [Releases](../../releases) page, unzip it into your game's `Interface/AddOns/` folder, and restart or `/reload`. The folder name must match the TOC name, so don't rename it. Each addon's own README has the details.
+
+## Bugs and ideas
+
+Open an issue. Be nice, I'm doing this for free and for fun.
+
+## For developers
+
+- `python3 tools/package.py` zips every addon into `dist/`, named by its TOC version.
+- `python3 tools/build_esky.py` repacks the standalone addons into `Esky/Modules`. Run it after changing any standalone, and bump Esky's version.
+- Pushing a tag that starts with `v` runs `.github/workflows/release.yml`, which builds the zips and attaches them to a GitHub Release.
+
+## Licence
+
+My code is MIT, see [LICENSE](LICENSE). The libraries under each addon's `Libs/` folder belong to their own authors, see [THIRD-PARTY.md](THIRD-PARTY.md).
