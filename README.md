@@ -36,9 +36,12 @@ Open an issue. Be nice, I'm doing this for free and for fun.
 
 ## For developers
 
-- `python3 tools/package.py` zips every addon into `dist/`, named by its TOC version.
+- `python3 tools/package.py` zips every addon into `dist/`, named by its TOC version. Name some addons (`python3 tools/package.py Esky TidyBags`) to zip only those.
 - `python3 tools/build_esky.py` repacks the standalone addons into `Esky/Modules`. Run it after changing any standalone, and bump Esky's version.
-- Pushing a tag that starts with `v` runs `.github/workflows/release.yml`, which builds the zips and attaches them to a GitHub Release.
+- Releases (`.github/workflows/release.yml`):
+  - **Run workflow** on the Actions tab releases the addons you type in (blank = all).
+  - A tag like `esky-1.1.1` releases just that addon. The version must match its TOC.
+  - A tag like `v2026.12.15` releases everything.
 
 ## Licence
 

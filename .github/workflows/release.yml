@@ -1,14 +1,45 @@
-# Push a tag that starts with "v" (for example v2026.12.15) and this zips every
-# addon (tools/package.py) and attaches the zips to a GitHub Release.
-# Each zip is named after the addon's own TOC version, e.g. BuffThanks-1.3.0.zip.
+# Three ways to make a release:
+#
+# 1. The button: Actions tab > Release > Run workflow. Type the addons you
+#    want (e.g. "Esky, GuildNigerianPrinceScamLotto"), or leave it blank for
+#    all of them. It creates the tag and the GitHub Release for you.
+# 2. One addon by tag: push a tag named <Addon>-<version>, e.g.
+#    esky-1.1.1 or GuildNigerianPrinceScamLotto-1.0.0. Only that addon is
+#    packed, and the version must match its TOC.
+# 3. Everything by tag: push a tag that starts with v and a digit,
+#    e.g. v2026.12.15.
+#
+# Each zip is named after the addon's own TOC version, e.g. Esky-1.1.1.zip.
 
 name: Release
 
 on:
   push:
     tags:
-      - "v*"
+      - "v[0-9]*"
+      - "*-[0-9]*"
+      - "*-v[0-9]*"
   workflow_dispatch:
+    inputs:
+      addons:
+        description: >-
+          Addons to release, comma separated (blank = all). Folder names:
+          BuffThanks, EmoteRoulette, Esky, GoblinGrind,
+          GuildNigerianPrinceScamLotto, GuildRankHighlight, KillsToLevel,
+          LootCount, PewMeter, RageAdvisor, TidyBags, UltimateShaman
+        required: false
+        default: ""
+        type: string
+      tag:
+        description: "Tag name (blank = automatic: Addon-version for one addon, release-date-time for several, vYYYY.MM.DD for all)"
+        required: false
+        default: ""
+        type: string
+      prerelease:
+        description: "Mark as pre-release"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -24,22 +55,38 @@ jobs:
           python-version: "3.12"
 
       - name: Zip the addons
-        run: python3 tools/package.py
+        env:
+          ADDONS: ${{ inputs.addons }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            python3 tools/package.py --from-tag "$GITHUB_REF_NAME"
+          else
+            python3 tools/package.py "$ADDONS"
+          fi
+          ls -l dist
 
       - name: Create the GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG_INPUT: ${{ inputs.tag }}
+          PRERELEASE: ${{ inputs.prerelease }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.zip \
-            --title "$GITHUB_REF_NAME" --generate-notes
-
-      - name: Keep the zips (manual runs)
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: addon-zips
-          path: dist/*.zip
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            tag="$GITHUB_REF_NAME"
+          else
+            tag="${TAG_INPUT:-$(cat dist/TAG)}"
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::error::A release called $tag already exists. Pick another tag name."
+            exit 1
+          fi
+          flags=()
+          [ "$PRERELEASE" = "true" ] && flags+=(--prerelease)
+          # For the button, gh creates the tag on the commit this run checked out.
+          gh release create "$tag" dist/*.zip --target "$GITHUB_SHA" \
+            --title "$tag" --notes-file dist/NOTES.md "${flags[@]}"
+          echo "Released $tag" >> "$GITHUB_STEP_SUMMARY"
+          cat dist/NOTES.md >> "$GITHUB_STEP_SUMMARY"
 
       # ------------------------------------------------------------------
       # Optional: also push each zip to Wago Addons and WoWInterface.
@@ -52,30 +99,31 @@ jobs:
       #     from wowinterface.com/downloads/filecpl.php?action=apitokens,
       #     saved as secret WOWI_API_TOKEN
       # Then fill in the project ids below (leave one blank to skip that addon
-      # on that site). Check each site's API docs before the first run: these
-      # endpoints are the ones the BigWigs packager uses.
+      # on that site). Only the addons in this release are uploaded. Check
+      # each site's API docs before the first run: these endpoints are the
+      # ones the BigWigs packager uses.
       # ------------------------------------------------------------------
       # - name: Upload to Wago and WoWInterface
-      #   if: startsWith(github.ref, 'refs/tags/')
       #   env:
       #     WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
       #     WOWI_API_TOKEN: ${{ secrets.WOWI_API_TOKEN }}
       #   run: |
       #     # addon folder | Wago project id | WoWInterface addon id
       #     while IFS='|' read -r addon wago wowi; do
-      #       zip=$(ls dist/"$addon"-*.zip)
+      #       addon=$(echo "$addon" | xargs)
+      #       zip=$(ls dist/"$addon"-*.zip 2>/dev/null) || continue   # not in this release
       #       ver=${zip#dist/$addon-}; ver=${ver%.zip}
       #       if [ -n "$wago" ] && [ -n "$WAGO_API_TOKEN" ]; then
       #         curl -sSf -X POST "https://addons.wago.io/api/projects/$wago/version" \
       #           -H "Authorization: Bearer $WAGO_API_TOKEN" -H "Accept: application/json" \
-      #           --form-string "metadata={\"label\":\"$ver\",\"stability\":\"stable\",\"changelog\":\"See GitHub release $GITHUB_REF_NAME\"}" \
+      #           --form-string "metadata={\"label\":\"$ver\",\"stability\":\"stable\",\"changelog\":\"See the GitHub release\"}" \
       #           -F "file=@$zip"
       #       fi
       #       if [ -n "$wowi" ] && [ -n "$WOWI_API_TOKEN" ]; then
       #         curl -sSf -X POST "https://api.wowinterface.com/addons/update" \
       #           -H "x-api-token: $WOWI_API_TOKEN" \
       #           --form-string "id=$wowi" --form-string "version=$ver" \
-      #           --form-string "changelog=See GitHub release $GITHUB_REF_NAME" \
+      #           --form-string "changelog=See the GitHub release" \
       #           -F "updatefile=@$zip"
       #       fi
       #     done <<'LIST'
