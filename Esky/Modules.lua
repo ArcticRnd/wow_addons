@@ -59,7 +59,7 @@ Esky:Define("RageAdvisor", {
 })
 
 Esky:Define("GoblinGrind", {
-    title = "Goblin Grind", version = "1.3.0", slash = "/grind",
+    title = "Goblin Grind", version = "1.4.0", slash = "/grind",
     icon = "Interface\\Icons\\INV_Misc_Coin_02",
     blurb = "Crafting profit and the cheapest skill-ups, priced by Auctionator.",
     sv = { "GoblinGrindDB" }, svChar = { "GoblinGrindCharDB" },

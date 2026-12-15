@@ -26,6 +26,8 @@ Built for **WoW Forever** first, and it loads on retail too. `GoblinGrind_Foreve
 
 It refreshes itself after you log in (once Auctionator and the item cache have woken up), whenever Auctionator finishes a scan, and as item info trickles in from the server. Hit **Refresh** any time to re-read the open profession and reprice everything.
 
+**What you can make:** the **Can make** column counts your mats. Green is how many you can make from your bags right now, and a blue **+N** is how many more once you raid the bank. Hover a recipe to see each mat as bags / bank. Bags are counted live. The game only lets addons see your bank while it's open, so open it once (and it recounts every visit). Until then the bank counts as empty. Sort by the column to see what you can crank out today.
+
 **Fresh prices without a full scan:** hit **AH list** (or `/grind pricelist`). It makes an Auctionator shopping list called "Goblin Grind: <profession>" with every reagent and product of that profession. At the AH, search that list on Auctionator's Shopping tab and every price Goblin Grind uses gets refreshed in one go. Vendor stuff like thread is left out, because nobody sells that on the AH (well, nobody sane). Making it again replaces the old one, so it picks up new recipes.
 
 **Sorting:** click any column header to sort by it, click again to flip it (the little ^ or v shows which way). The **Money makers** and **Skill-ups** buttons put the sort back to normal for that view.
@@ -36,7 +38,8 @@ Each profession you open is remembered for that character, so `/grind` shows the
 
 | Column | Means |
 |---|---|
-| Recipe | Coloured like your profession window (orange, yellow, green). `[3]` in green = you can make 3 right now |
+| Recipe | Coloured like your profession window (orange, yellow, green) |
+| Can make | From your bags (green), plus more with the bank (blue +N) |
 | Mats cost | Cheapest of AH or vendor for each reagent. A red `?` means something has no price |
 | Sells for | AH price after the 5% cut, or the vendor price if that's better |
 | Profit | Sells for minus mats cost, per craft |

@@ -19,7 +19,8 @@ local DEFAULT_DESC, CurrentSort -- defined with the sorting code below
 
 local COLS = {
     -- key, header, width, justify
-    { "name",    "Recipe",        226, "LEFT" },
+    { "name",    "Recipe",        170, "LEFT" },
+    { "make",    "Can make",       56, "RIGHT" },
     { "cost",    "Mats cost",      86, "RIGHT" },
     { "sells",   "Sells for",      86, "RIGHT" },
     { "profit",  "Profit",         92, "RIGHT" },
@@ -79,8 +80,29 @@ local function ShowRowTooltip(row)
     else
         GameTooltip:AddLine("Grey: no skill-ups left in this one.", 0.6, 0.6, 0.6)
     end
-    if (r.canMake or 0) > 0 then
-        GameTooltip:AddLine(string.format("You've got mats for %d right now.", r.canMake), 0.4, 1, 0.4)
+    -- What you're carrying
+    GameTooltip:AddLine(" ")
+    local bankNote = ns.BankKnown() and "" or " (bank not counted yet, open it once)"
+    GameTooltip:AddLine("Mats on hand: bags / bank" .. bankNote, 1, 0.82, 0)
+    for _, p in ipairs(e.parts) do
+        local name = ns.ItemName(p.itemID) or ("item " .. p.itemID)
+        -- any accepted choice (e.g. another quality) counts, same as Can make
+        local bags, bank = 0, 0
+        for _, id in ipairs(p.ids or { p.itemID }) do
+            bags, bank = bags + ns.BagCount(id), bank + ns.BankCount(id)
+        end
+        local colour = (bags + bank >= p.qty) and "|cff40ff40" or "|cffff6060"
+        GameTooltip:AddDoubleLine(string.format("%s (need %d)", name, p.qty),
+            string.format("%s%d|r / %d", colour, bags, bank), 1, 1, 1, 1, 1, 1)
+    end
+    if (e.makeTotal or 0) > 0 then
+        if e.makeTotal > e.makeBags then
+            GameTooltip:AddLine(string.format("You can make %d now, or %d after a bank run.", e.makeBags, e.makeTotal), 0.4, 1, 0.4, true)
+        else
+            GameTooltip:AddLine(string.format("You can make %d right now.", e.makeBags), 0.4, 1, 0.4)
+        end
+    else
+        GameTooltip:AddLine("Not enough mats for even one. Shopping time.", 1, 0.5, 0.5)
     end
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine(GOLD .. "Click:|r show it in your profession window")
@@ -98,8 +120,16 @@ local function PaintRow(row, e)
     if not e then row:Hide() return end
     local r = e.recipe
     row.icon:SetTexture(r.icon or 134400) -- question mark
-    local made = (r.canMake or 0) > 0 and string.format(" |cff40ff40[%d]|r", r.canMake) or ""
-    row.cells.name:SetText((ns.DIFF_COLOUR[r.diff] or "") .. r.name .. "|r" .. made)
+    row.cells.name:SetText((ns.DIFF_COLOUR[r.diff] or "") .. r.name .. "|r")
+    -- green = from your bags, blue +N = more once you raid the bank
+    local mb, mt = e.makeBags or 0, e.makeTotal or 0
+    if mt <= 0 then
+        row.cells.make:SetText("|cff8080800|r")
+    elseif mt > mb then
+        row.cells.make:SetText(string.format("|cff40ff40%d|r |cff66aaff+%d|r", mb, mt - mb))
+    else
+        row.cells.make:SetText(string.format("|cff40ff40%d|r", mb))
+    end
     row.cells.cost:SetText(ns.Money(e.cost) .. (e.missing and "|cffff4040?|r" or ""))
     row.cells.sells:SetText(r.output and ns.Money(e.saleValue) or "|cff808080n/a|r")
     row.cells.profit:SetText(e.profit and ns.Money(e.profit, true) or "|cff808080-|r")
@@ -196,13 +226,14 @@ end
 -- What each column sorts on, and which way it starts when first clicked
 local SORT_VALUE = {
     name     = function(e) return e.recipe.name end,
+    make     = function(e) return e.makeTotal end,
     cost     = function(e) return not e.missing and e.cost or nil end,
     sells    = function(e) return e.recipe.output and e.saleValue or nil end,
     profit   = function(e) return e.profit end,
     chance   = function(e) return e.chance > 0 and e.chance or nil end,
     perPoint = function(e) return e.perPoint end,
 }
-DEFAULT_DESC = { name = false, cost = false, sells = true, profit = true, chance = true, perPoint = false }
+DEFAULT_DESC = { make = true, name = false, cost = false, sells = true, profit = true, chance = true, perPoint = false }
 
 -- The mode buttons each have a natural sort; a header click overrides it.
 CurrentSort = function()
@@ -445,7 +476,7 @@ function ns.RefreshWindow(profName)
     local src = ns.PriceSourceName()
     local p = ns.currentProf and ns.GetProfession(ns.currentProf)
     local when = p and p.scanned and date("%d/%m %H:%M", p.scanned) or "never"
-    win.status:SetText(string.format("Prices: %s.   Recipes read: %s.   Green [N] = how many you can make right now.",
+    win.status:SetText(string.format("Prices: %s.   Recipes read: %s.   Can make: green from bags, blue +N with the bank.",
         src and ("|cff80ff80" .. src .. "|r") or "|cffff4040no price addon, vendor prices only|r", when))
 end
 

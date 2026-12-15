@@ -2,7 +2,7 @@
 ## Title: Goblin Grind
 ## Notes: Uses Auctionator prices and your professions to show what makes money and the cheapest way to skill up.
 ## Author: Myst Demeanour
-## Version: 1.3.0
+## Version: 1.4.0
 ## AddonCompartmentFunc: GoblinGrind_OnCompartmentClick
 ## SavedVariables: GoblinGrindDB
 ## SavedVariablesPerCharacter: GoblinGrindCharDB

@@ -207,6 +207,112 @@ function ns.OutputValue(itemID)
 end
 
 -------------------------------------------------------------------------------
+-- What you're carrying: bags live, bank remembered from your last visit
+-------------------------------------------------------------------------------
+-- Bags are read live with GetItemCount. The bank can only be read while it's
+-- open, so every visit we count it and keep the totals per character.
+
+local function ContainerSlots(bag)
+    if C_Container and C_Container.GetContainerNumSlots then
+        local ok, n = pcall(C_Container.GetContainerNumSlots, bag)
+        return ok and n or 0
+    elseif GetContainerNumSlots then
+        local ok, n = pcall(GetContainerNumSlots, bag)
+        return ok and n or 0
+    end
+    return 0
+end
+
+-- itemID, count for one slot (nil if empty)
+local function ContainerItem(bag, slot)
+    if C_Container and C_Container.GetContainerItemInfo then
+        local ok, info = pcall(C_Container.GetContainerItemInfo, bag, slot)
+        if ok and type(info) == "table" and info.itemID then return info.itemID, info.stackCount or 1 end
+        return
+    end
+    if GetContainerItemInfo then
+        local ok, _, count, _, _, _, _, link, _, _, id = pcall(GetContainerItemInfo, bag, slot)
+        if ok then
+            id = id or ItemIDFromLink(link)
+            if id then return id, count or 1 end
+        end
+    end
+end
+
+-- Every bank container this client has: the main bank, classic bank bags,
+-- retail character bank tabs and the old reagent bank. Never warband tabs:
+-- those belong to the account, and their mats aren't this character's.
+local function BankBags()
+    local bags, seen = {}, {}
+    local function add(b) if b and not seen[b] then seen[b] = true; bags[#bags + 1] = b end end
+    local BI = Enum and Enum.BagIndex
+    add((BI and BI.Bank) or BANK_CONTAINER or -1)
+    if BI and BI.Reagentbank then add(BI.Reagentbank) end
+    if BI then
+        for i = 1, 6 do add(BI["CharacterBankTab_" .. i]) end
+    end
+    if NUM_BAG_SLOTS and NUM_BANKBAGSLOTS then
+        for b = NUM_BAG_SLOTS + 1, NUM_BAG_SLOTS + NUM_BANKBAGSLOTS do add(b) end
+    end
+    return bags
+end
+
+local function ScanBank()
+    if not ns.bankOpen then return end
+    local counts, slots = {}, 0
+    for _, bag in ipairs(BankBags()) do
+        local n = ContainerSlots(bag)
+        slots = slots + n
+        for slot = 1, n do
+            local id, count = ContainerItem(bag, slot)
+            if id then counts[id] = (counts[id] or 0) + count end
+        end
+    end
+    if slots == 0 then return end -- not readable (yet); keep what we had
+    cdb.bank = counts
+    cdb.bankScanned = time()
+    Dbg("bank counted: " .. slots .. " slots")
+    if ns.RefreshWindow then ns.RefreshWindow() end
+end
+
+local bankScanQueued = false
+local function QueueBankScan()
+    if bankScanQueued then return end
+    bankScanQueued = true
+    C_Timer.After(0.3, function() bankScanQueued = false; ScanBank() end)
+end
+
+function ns.BagCount(itemID)
+    local fn = (C_Item and C_Item.GetItemCount) or GetItemCount
+    if not fn then return 0 end
+    local ok, n = pcall(fn, itemID, false)
+    return ok and n or 0
+end
+
+function ns.BankCount(itemID)
+    return (cdb.bank and cdb.bank[itemID]) or 0
+end
+
+function ns.BankKnown() return cdb.bankScanned ~= nil end
+
+-- How many times you can make a recipe from your bags, and from bags + bank.
+function ns.MakeCounts(r)
+    if not r.reagents or #r.reagents == 0 then return 0, 0 end
+    local bags, total = math.huge, math.huge
+    for _, reag in ipairs(r.reagents) do
+        local inBags, inBank = 0, 0
+        for _, id in ipairs(reag.ids) do -- any of the choices will do
+            inBags = inBags + ns.BagCount(id)
+            inBank = inBank + ns.BankCount(id)
+        end
+        local need = math.max(reag.qty or 1, 1)
+        bags = math.min(bags, math.floor(inBags / need))
+        total = math.min(total, math.floor((inBags + inBank) / need))
+    end
+    return bags, total
+end
+
+-------------------------------------------------------------------------------
 -- Merchant learning (thread, vials, flux, spices...)
 -------------------------------------------------------------------------------
 
@@ -429,7 +535,7 @@ function ns.Evaluate(r)
             if p and (not best or p < best) then best, bestSrc, bestID = p, src, id end
         end
         bestID = bestID or reag.ids[1]
-        parts[#parts + 1] = { itemID = bestID, qty = reag.qty, unit = best, source = bestSrc }
+        parts[#parts + 1] = { itemID = bestID, ids = reag.ids, qty = reag.qty, unit = best, source = bestSrc }
         if best then cost = cost + best * reag.qty else missing = true end
     end
 
@@ -452,8 +558,11 @@ function ns.Evaluate(r)
     local perPoint
     if points > 0 and not missing then perPoint = net / points end
 
+    local makeBags, makeTotal = ns.MakeCounts(r)
+
     return {
         recipe = r, cost = cost, missing = missing, parts = parts,
+        makeBags = makeBags, makeTotal = makeTotal,
         ahValue = ahValue, vendorValue = vendorValue, saleValue = saleValue,
         profit = profit, chance = chance, perPoint = perPoint,
         margin = (profit and cost > 0) and (profit / cost) or nil,
@@ -470,7 +579,7 @@ function ns.Analyse(profName, mode)
         local e = ns.Evaluate(r)
         local keep = true
         if db.hideMissing and e.missing then keep = false end
-        if db.craftableOnly and (r.canMake or 0) <= 0 then keep = false end
+        if db.craftableOnly and (e.makeTotal or 0) <= 0 then keep = false end
         if mode == "profit" then
             if not r.output then keep = false end -- enchants etc: nothing to sell
             if db.hideLosers and (not e.profit or e.profit <= 0) then keep = false end
@@ -649,6 +758,17 @@ local function QueueItemRefresh()
     end)
 end
 
+-- Bags change in bursts (looting, crafting a stack), so redraw once it settles.
+local bagRefreshQueued = false
+local function QueueBagRefresh()
+    if bagRefreshQueued then return end
+    bagRefreshQueued = true
+    C_Timer.After(0.5, function()
+        bagRefreshQueued = false
+        if ns.RefreshWindow then ns.RefreshWindow() end
+    end)
+end
+
 -- On login, Auctionator and the item cache are still waking up, so refresh a
 -- few times as they settle, then once more after Auctionator's DB loads.
 local function RefreshAfterLoad()
@@ -671,11 +791,14 @@ frame:SetScript("OnEvent", function(self, event, arg1)
         db, cdb = GoblinGrindDB, GoblinGrindCharDB
         ApplyDefaults(db, ns.DEFAULTS)
         cdb.professions = cdb.professions or {}
+        cdb.bank = cdb.bank or {}
         ns.db, ns.cdb = db, cdb
     elseif event == "PLAYER_LOGIN" then
         for _, ev in ipairs({ "TRADE_SKILL_SHOW", "TRADE_SKILL_CLOSE", "TRADE_SKILL_LIST_UPDATE",
                               "TRADE_SKILL_UPDATE", "SKILL_LINES_CHANGED", "MERCHANT_SHOW",
-                              "BAG_UPDATE_DELAYED", "GET_ITEM_INFO_RECEIVED" }) do
+                              "BAG_UPDATE_DELAYED", "GET_ITEM_INFO_RECEIVED", "BANKFRAME_OPENED",
+                              "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED", "PLAYERREAGENTBANKSLOTS_CHANGED",
+                              "PLAYERBANKBAGSLOTS_CHANGED" }) do
             pcall(self.RegisterEvent, self, ev)
         end
         local api = AuctionatorAPI()
@@ -714,7 +837,20 @@ frame:SetScript("OnEvent", function(self, event, arg1)
     elseif event == "TRADE_SKILL_LIST_UPDATE" or event == "TRADE_SKILL_UPDATE" or event == "SKILL_LINES_CHANGED" then
         if ns.tradeOpen then QueueScan() end
     elseif event == "BAG_UPDATE_DELAYED" then
-        if ns.tradeOpen then QueueScan() end -- "can make N" changes when mats move
+        -- mats moved: recount what you can make, and the bank if it's open
+        if ns.bankOpen then QueueBankScan() end
+        QueueBagRefresh()
+    elseif event == "BANKFRAME_OPENED" then
+        ns.bankOpen = true
+        QueueBankScan()
+    elseif event == "BANKFRAME_CLOSED" then
+        -- count once more right now, while it's still readable, so a quick
+        -- grab-and-close isn't lost to the delayed scan
+        ScanBank()
+        ns.bankOpen = false
+    elseif event == "PLAYERBANKSLOTS_CHANGED" or event == "PLAYERREAGENTBANKSLOTS_CHANGED"
+        or event == "PLAYERBANKBAGSLOTS_CHANGED" then
+        QueueBankScan()
     elseif event == "GET_ITEM_INFO_RECEIVED" then
         QueueItemRefresh()
     elseif event == "MERCHANT_SHOW" then
@@ -733,6 +869,13 @@ local function Status()
     local n = 0
     for _ in pairs(db.vendor) do n = n + 1 end
     print("  Vendor prices learnt: " .. n)
+    if cdb.bankScanned then
+        local kinds = 0
+        for _ in pairs(cdb.bank) do kinds = kinds + 1 end
+        print(string.format("  Bank: %d kinds of item, counted %s", kinds, date("%d/%m %H:%M", cdb.bankScanned)))
+    else
+        print("  Bank: not counted yet. Open your bank once.")
+    end
     local profs = ns.Professions()
     if #profs == 0 then
         print("  No professions cached yet. Open your profession window once.")
