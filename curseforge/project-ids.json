@@ -1,0 +1,16 @@
+{
+  "_note": "CurseForge project IDs (account ArcticRnd), created 2026-12-15. Folder name -> project ID.",
+  "Esky": 1876476,
+  "BuffThanks": 1876372,
+  "EmoteRoulette": 1876379,
+  "GoblinGrind": 1876390,
+  "GuildRankHighlight": 1876391,
+  "HowNowBrownCow": 1876393,
+  "KillsToLevel": {"id": 1876438, "curseforge_name": "Kills To Ding"},
+  "LootCount": {"id": 1876461, "curseforge_name": "Loot Tally"},
+  "PewMeter": 1876403,
+  "RageAdvisor": 1876406,
+  "TidyBags": {"id": 1876469, "curseforge_name": "Bag Tidy Sorter"},
+  "UltimateMage": 1876414,
+  "UltimateShaman": 1876419
+}
