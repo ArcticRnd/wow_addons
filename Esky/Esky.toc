@@ -2,7 +2,7 @@
 ## Title: Esky
 ## Notes: All of Myst's addons in one folder, packed on ice. Switch each one on or off from /esky.
 ## Author: Myst Demeanour
-## Version: 1.3.1
+## Version: 1.3.2
 ## AddonCompartmentFunc: Esky_OnCompartmentClick
 ## SavedVariables: EskyDB
 ## SavedVariablesPerCharacter: EskyCharDB

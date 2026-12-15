@@ -844,9 +844,6 @@ frame:SetScript("OnEvent", function(self, event, arg1)
         ns.bankOpen = true
         QueueBankScan()
     elseif event == "BANKFRAME_CLOSED" then
-        -- count once more right now, while it's still readable, so a quick
-        -- grab-and-close isn't lost to the delayed scan
-        ScanBank()
         ns.bankOpen = false
     elseif event == "PLAYERBANKSLOTS_CHANGED" or event == "PLAYERREAGENTBANKSLOTS_CHANGED"
         or event == "PLAYERBANKBAGSLOTS_CHANGED" then
