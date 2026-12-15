@@ -10,6 +10,13 @@
 #    e.g. v2026.12.15.
 #
 # Each zip is named after the addon's own TOC version, e.g. Esky-1.1.1.zip.
+#
+# CurseForge: on v* tags (or the button with "Also upload to CurseForge"
+# ticked), every addon listed in curseforge/project-ids.json
+# whose version changed since the previous v* tag is uploaded too
+# (tools/curseforge_upload.py). Needs the CF_API_KEY repo secret. No key or no
+# ids file = the release still happens, the upload is skipped with a warning.
+# The guild lotto is never uploaded.
 
 name: Release
 
@@ -40,6 +47,11 @@ on:
         required: false
         default: false
         type: boolean
+      curseforge:
+        description: "Also upload these addons to CurseForge (even if the version didn't change)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -49,6 +61,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history + tags, for CurseForge changelogs
 
       - uses: actions/setup-python@v5
         with:
@@ -87,6 +101,18 @@ jobs:
             --title "$tag" --notes-file dist/NOTES.md "${flags[@]}"
           echo "Released $tag" >> "$GITHUB_STEP_SUMMARY"
           cat dist/NOTES.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload to CurseForge
+        if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && inputs.curseforge)
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            python3 tools/curseforge_upload.py --tag "$GITHUB_REF_NAME"
+          else
+            # the button: upload exactly what was packed, version changed or not
+            python3 tools/curseforge_upload.py --tag HEAD --all
+          fi
 
       # ------------------------------------------------------------------
       # Optional: also push each zip to Wago Addons and WoWInterface.

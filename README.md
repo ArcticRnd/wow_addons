@@ -42,6 +42,7 @@ Open an issue. Be nice, I'm doing this for free and for fun.
   - **Run workflow** on the Actions tab releases the addons you type in (blank = all).
   - A tag like `esky-1.1.1` releases just that addon. The version must match its TOC.
   - A tag like `v2026.12.15` releases everything.
+- CurseForge: on `v` tags, `tools/curseforge_upload.py` also uploads every addon listed in `curseforge/project-ids.json` (folder name to CurseForge project id, see `project-ids.example.json`) whose version changed since the previous `v` tag. Game versions come from each addon's TOCs (retail plus WoW Forever, or Forever only for the Ultimate Combat modules). The changelog comes from the addon's `CHANGELOG.md`. Needs the `CF_API_KEY` repo secret. The guild lotto is never uploaded.
 
 ## Licence
 
