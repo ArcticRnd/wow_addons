@@ -95,11 +95,43 @@ def prev_v_tag(tag):
     return git("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", f"{tag}^") or None
 
 
+def parse_ids(data, loud=True):
+    """project-ids.json -> {folder.lower(): (project_id, name_on_curseforge or None)}.
+
+    Each entry may be a number ("Esky": 1876476), a numeric string, or an
+    object ("LootCount": {"id": 1876461, "curseforge_name": "Loot Tally"}).
+    Keys starting with "_" are comments. 0/null/"" mean "not on CurseForge".
+    A malformed entry is reported and skipped, never a crash.
+    """
+    out = {}
+    if not isinstance(data, dict):
+        if loud:
+            warn(f"{IDS_FILE.name} should be a JSON object of folder name -> project id; ignoring it.")
+        return out
+    for key, val in data.items():
+        if key.startswith("_"):
+            continue
+        name = None
+        if isinstance(val, dict):
+            name = val.get("curseforge_name") or val.get("name")
+            val = val.get("id", val.get("project_id", val.get("projectId")))
+        if val in (None, "", 0, "0"):
+            continue
+        try:
+            pid = int(val)
+        except (TypeError, ValueError):
+            if loud:
+                warn(f"{IDS_FILE.name}: {key!r} has project id {val!r}, which isn't a number; skipped.")
+            continue
+        out[key.lower()] = (pid, name if isinstance(name, str) and name.strip() else None)
+    return out
+
+
 def ids_at(ref):
     text = git("show", f"{ref}:curseforge/project-ids.json")
     try:
-        return {k.lower(): v for k, v in json.loads(text).items() if v} if text else {}
-    except (json.JSONDecodeError, AttributeError):
+        return parse_ids(json.loads(text), loud=False) if text else {}
+    except json.JSONDecodeError:
         return {}
 
 
@@ -119,10 +151,12 @@ def changelog_section(folder, version):
     return m.group(0).strip() if m else None
 
 
-def changelog(folder, version, tag, prev):
+def changelog(folder, version, tag, prev, first=False):
     own = changelog_section(folder, version)
     if own:
         return own
+    if first:
+        return f"## {version}\n\n- First release on CurseForge."
     rng = f"{prev}..{tag}" if prev else tag
     subjects = git("log", "--no-merges", "--format=%s", rng, "--", folder.name).splitlines()
     lines = [f"## {version}", ""]
@@ -205,9 +239,9 @@ def main():
         warn(f"{IDS_FILE.relative_to(ROOT)} not found: skipping CurseForge uploads.")
         return 0
     try:
-        ids = json.loads(IDS_FILE.read_text(encoding="utf-8-sig"))
+        ids = parse_ids(json.loads(IDS_FILE.read_text(encoding="utf-8-sig")))
     except json.JSONDecodeError as e:
-        print(f"::error::{IDS_FILE.relative_to(ROOT)} isn't valid JSON: {e}")
+        print(f"::error::{IDS_FILE.relative_to(ROOT)} isn't valid JSON: {e}. Nothing uploaded.")
         return 1
 
     zips = sorted(DIST.glob("*.zip"))
@@ -226,7 +260,7 @@ def main():
         if name in NEVER_UPLOAD:
             note(f"{name}: never uploaded to CurseForge, skipped.")
             continue
-        project = ids.get(name) or ids.get(next((k for k in ids if k.lower() == name.lower()), ""), None)
+        project, cf_name = ids.get(name.lower(), (None, None))
         if not project:
             note(f"{name}: no project id in {IDS_FILE.name}, skipped.")
             continue
@@ -236,10 +270,11 @@ def main():
             continue
         title = re.sub(r"\|c[0-9a-fA-F]{8}|\|r", "", toc_field(tocs_of(folder)[0].read_text(encoding="utf-8-sig"), "Title") or name)
         release = "alpha" if "alpha" in version else "beta" if re.search(r"beta|rc", version) else "release"
-        jobs.append((name, int(project), z, wanted_versions(folder), {
+        title = cf_name or title
+        jobs.append((name, project, z, wanted_versions(folder), {
             "displayName": f"{title} {version}",
             "releaseType": release,
-            "changelog": changelog(folder, version, args.tag, prev),
+            "changelog": changelog(folder, version, args.tag, prev, first=name.lower() not in prev_ids),
             "changelogType": "markdown",
         }))
 
@@ -272,8 +307,15 @@ def main():
         except urllib.error.URLError as e:
             print(f"::error::{name}: couldn't reach CurseForge: {e.reason}")
             failed += 1
+        except Exception as e:
+            print(f"::error::{name}: upload failed: {type(e).__name__}: {e}")
+            failed += 1
     return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as e:  # never a bare traceback in the Actions log
+        print(f"::error::CurseForge upload stopped: {type(e).__name__}: {e}")
+        raise SystemExit(1)

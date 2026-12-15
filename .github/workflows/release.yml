@@ -103,6 +103,9 @@ jobs:
           cat dist/NOTES.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload to CurseForge
+        # The GitHub Release is already published by now. A CurseForge problem
+        # shows as an error annotation on this step but doesn't turn the run red.
+        continue-on-error: true
         if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && inputs.curseforge)
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
