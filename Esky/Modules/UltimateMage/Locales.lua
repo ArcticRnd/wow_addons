@@ -1,0 +1,148 @@
+local _, Esky = ... Esky:AddFile("UltimateMage", function(...) local _, ns = ...
+if ns.skip then return end
+-- Ultimate Mage - Translations
+-- English is the base; every other language overrides what it has (none yet,
+-- so every client sees English). Only the mage texts are here; the shared
+-- ones are in Ultimate Combat. Ability names come from the game, in your language.
+
+local UC = UltimateCombat
+
+local enUS = {
+    -- alerts page
+    S_ALERTS            = "Ability alerts",
+    S_ALERTS_INFO       = "Big icons for the things a mage misses while admiring their own crits: interrupts, procs, Arcane Blast stacks, and the \"you're about to be a smear on the floor\" buttons. They pulse when they're ready and go grey with a number while on cooldown.",
+    S_SHOW_LABELS       = "Show ability names",
+    S_PULSE             = "Pulsing icons",
+    S_PULSE_TIP         = "Icons gently pulse while the ability is ready. Subtle, like a Pyroblast to the face.",
+    S_ALWAYS_SHOW       = "Always show all abilities in combat",
+    S_ALWAYS_SHOW_TIP   = "In combat, every ability you switched on below stays on screen. When it can't be used right now (cooldown, no mana, no target...) it is greyed out, with the cooldown time if known. Procs only show when they happen.",
+    S_HIDE_CD           = "Hide abilities while on cooldown",
+    S_HIDE_CD_TIP       = "No greyed-out icons with a timer: an ability only appears once it can actually be used.",
+    S_ICON_SIZE         = "Icon size",
+    S_LAYOUT            = "Layout",
+    S_HORIZONTAL        = "Horizontal",
+    S_VERTICAL          = "Vertical",
+    S_ABILITIES         = "Abilities",
+    S_FINE_TUNING       = "Fine tuning",
+    S_AB_INTERRUPT      = "Interrupt (Counterspell)",
+    S_AB_MANAGEM        = "Mana gem",
+    S_AB_HEATINGUP      = "Heating Up (quick Pyroblast)",
+    S_AB_TIP_INTERRUPT  = "Shows Counterspell while your target is casting something you can stop, with the seconds left on their cast. Red when you're out of range.",
+    S_AB_TIP_CLEARCASTING = "Clearcasting from Arcane Concentration: your next spell costs no mana. Spend it on something big.",
+    S_AB_TIP_MISSILEBARRAGE = "Missile Barrage: your next Arcane Missiles channels twice as fast and costs nothing. Yellow is the time left.",
+    S_AB_TIP_HEATINGUP  = "Forever's Hot Streak. Each crit from Fireball, Frostfire Bolt, Fire Blast or Scorch knocks 25% off your next Pyroblast. Shows at the number of stacks set below (3 = a 1.5 second Pyroblast).",
+    S_AB_TIP_FINGERS    = "Fingers of Frost: your next spells treat the target as frozen. Ice Lance time (8 s cooldown on Forever). The number is the charges.",
+    S_AB_TIP_ARCANEBLAST = "Your Arcane Blast stacks are at the number set below. Yellow is the seconds before they drop; also a hint that each cast now costs a small fortune in mana.",
+    S_AB_TIP_EVOCATION  = "Evocation is ready in combat and your mana is below the level set below.",
+    S_AB_TIP_MANAGEM    = "You carry a mana gem, it's off cooldown and your mana is below the level set below. The number is how many gems you have.",
+    S_AB_TIP_ICEBLOCK   = "Ice Block is ready and your health is below the level set below. Become a mage-flavoured ice cube.",
+    S_AB_TIP_FROSTNOVA  = "Frost Nova is ready and your target is beating on you.",
+    S_AB_TIP_PRESENCE   = "Presence of Mind is ready while you're fighting something.",
+    S_AB_TIP_ARCANEPOWER = "Arcane Power is ready while you're fighting something.",
+    S_AB_TIP_COMBUSTION = "Combustion is ready while you're fighting something.",
+    S_HEAT_STACKS       = "Heating Up: stacks needed",
+    S_BLAST_STACKS      = "Arcane Blast: warn at stacks",
+    S_EVO_PCT           = "Evocation: below this much mana",
+    S_GEM_PCT           = "Mana gem: below this much mana",
+    S_BLOCK_PCT         = "Ice Block: below this much health",
+    S_SECONDS_FMT       = "%d s",
+    S_MINUTES_FMT       = "%d min",
+    AB_INTERRUPT        = "Interrupt!",
+    AB_MANAGEM          = "Mana gem",
+    AB_PYRO             = "Pyroblast!",
+    ALERTS_NOT_LOADED   = "Alerts module not loaded.",
+    FOUND_VIA           = "%s: found via %s (ID %s)",
+    FOUND_PROC          = "%s: proc, shows when the buff is on you",
+    FOUND_GEMS          = "Mana gem: %d in your bags",
+    VIA_SPELLBOOK       = "the spellbook",
+    NOT_FOUND           = "%s: not found. Not learned yet, or Forever calls it something else.",
+    HIDDEN_BY_GAME      = "hidden by the game (in combat)",
+    YES                 = "yes",
+
+    -- buffs page
+    S_BUFFS             = "Armor & Intellect",
+    S_BUFF_INFO         = "A big nag when your armor spell or Arcane Intellect isn't on you, or is about to run out. Arcane Intellect lasts an hour on Forever, so there's really no excuse.",
+    S_BUFF_WARN         = "Warn this long before it runs out",
+    S_BUFF_COMBAT       = "Also show in combat",
+    S_BUFF_COMBAT_TIP   = "Off by default: you're busy, and the game often hides buffs in combat anyway.",
+    S_BUFF_INTELLECT    = "Nag about Arcane Intellect too",
+    S_BUFF_AUTO         = "The one I cast last",
+    S_BUFF_AUTO_TIP     = "Which armor the icon suggests. \"The one I cast last\" remembers your last armor on this character. Any armor on you counts as wearing one.",
+    S_BUFF_NO_ARMOR     = "Don't nag about armor",
+    BUFF_ARMOR          = "Armor",
+    BUFF_INTELLECT      = "Intellect",
+    BUFF_MISSING        = "not on you. Bold choice.",
+    BUFF_LEFT           = "%d min %d s left",
+    BUFF_SUGGEST        = "Suggested armor: %s",
+    BUFF_NONE_KNOWN     = "none learned yet",
+
+    -- pantry page
+    S_PANTRY            = "Pantry",
+    S_PANTRY_INFO       = "Counts the conjured water, food and mana gems in your bags, and shows an icon with the number when you're running low. Out of combat only. Each one appears once you know the spell that makes it.",
+    S_PANTRY_ALWAYS     = "Always show the counts",
+    S_PANTRY_ALWAYS_TIP = "Out of combat the counts stay on screen all the time, not only when you're low (red when you are).",
+    S_PANTRY_MIN        = "Low when fewer than",
+    S_PANTRY_SHOW_WATER = "Watch my water",
+    S_PANTRY_SHOW_FOOD  = "Watch my food",
+    S_PANTRY_SHOW_GEM   = "Watch my mana gems",
+    PANTRY_WATER        = "Water",
+    PANTRY_FOOD         = "Food",
+    PANTRY_GEM          = "Mana gem",
+    PANTRY_LINE         = "%s: %d (low under %d) - %s",
+    PANTRY_NOT_LEARNED  = "spell not learned yet",
+
+    -- polymorph page
+    S_POLY              = "Polymorph",
+    S_POLY_INFO         = "A bar with whoever you turned into livestock and how long they stay that way. It flashes near the end, and says \"Broken!\" when someone (the warrior) breaks it early. Without a combat log it works from your casts and reads the real debuff whenever the sheep is your target, focus, mouseover or has a nameplate.",
+    S_POLY_WIDTH        = "Bar width",
+    S_POLY_WARN         = "Flash this long before it ends",
+    S_POLY_CHAT         = "Also warn me in chat",
+    S_POLY_CHAT_TIP     = "One line in your own chat window (nobody else sees it) when the sheep is about to wake up.",
+    POLY_SAMPLE         = "Very Angry Murloc",
+    POLY_BROKEN         = "%s: Broken!",
+    POLY_WARN           = "%s wakes up in %d s. Re-sheep or run.",
+    POLY_NONE           = "Nobody is a sheep right now.",
+    POLY_NOW            = "%s is a sheep for %d more seconds (%s).",
+    POLY_SEEN           = "read from the debuff",
+    POLY_GUESS          = "timer from your cast",
+
+    -- scroll to buff page
+    S_WHEEL             = "Scroll to buff",
+    S_WHEEL_INFO        = "While your armor or Arcane Intellect is missing (or nearly gone), or you're low on conjured water, food or mana gems, scroll your mouse wheel to cast it. Once you're sorted, the wheel zooms your camera again like nothing happened. Out of combat only: Blizzard doesn't let addons swap bindings mid-fight, so the wheel is the camera's in combat. Scrolling over a window (chat, bags) still scrolls that window.",
+    S_WHEEL_UP          = "Wheel up",
+    S_WHEEL_DOWN        = "Wheel down",
+    S_WHEEL_BOTH        = "Either way",
+    S_WHEEL_DIRECTION   = "Which way casts",
+    S_WHEEL_ARMOR       = "Armor",
+    S_WHEEL_INTELLECT   = "Arcane Intellect (on yourself)",
+    S_WHEEL_BUFFS_TIP   = "Uses the armor picked on the Armor & Intellect tab, and its \"warn before it runs out\" time.",
+    S_WHEEL_CONJURE     = "Conjure water, food and mana gems",
+    S_WHEEL_CONJURE_TIP = "Whatever the Pantry tab says you're low on, water first, then food, then a gem. Keeps going a cast at a time until you're above the line.",
+    S_WHEEL_MOUNTED     = "Also while mounted",
+    S_WHEEL_MOUNTED_TIP = "Off by default: casting knocks you off your mount, which is rarely the vibe.",
+    S_WHEEL_ANNOUNCE    = "Tell me in chat when the wheel is armed",
+    S_WHEEL_CASTS       = "Scroll now casts: %s",
+    S_WHEEL_NOTHING     = "Scroll now zooms your camera (nothing missing).",
+    S_WHEEL_WHAT        = "What it casts, in this order",
+    WHEEL_READY         = "Scroll your mouse wheel to cast %s.",
+    WHEEL_IDLE          = "Nothing missing: your mouse wheel zooms the camera as usual.",
+    WHEEL_COMBAT        = "In combat the mouse wheel is left alone. Try again after the fight.",
+
+    -- slash commands
+    CMD_CHECK           = "show which abilities and procs the alerts found",
+    CMD_BUFFS           = "show what the game says about your armor and Arcane Intellect",
+    CMD_PANTRY          = "count your conjured water, food and mana gems",
+    CMD_POLY            = "show who you have sheeped, and for how long",
+    CMD_WHEEL           = "show what the mouse wheel would cast right now",
+    S_HINT              = "Left-click the minimap button to move frames. /umage for commands.",
+
+    -- level-up banner and announcer
+    LVL_BLASTS          = "%d Fire Blast / Ice Lance kills",
+    S_LVL_SHOW_BLASTS   = "Fire Blast / Ice Lance kills",
+    EV_EXECUTE          = "Kill with Fire Blast or Ice Lance (Executed)",
+}
+
+local translations = {}
+
+UC:AddLocale("MAGE", enUS, translations)
+end)

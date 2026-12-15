@@ -19,4 +19,7 @@
     </Binding>
     <Binding name="CLICK EmoteRouletteButton_sorry:LeftButton" header="EMOTEROULETTE" category="ADDONS">
     </Binding>
+    <!-- HowNowBrownCow -->
+    <Binding name="CLICK HowNowBrownCowButton:LeftButton" header="HOWNOWBROWNCOW" category="ADDONS">
+    </Binding>
 </Bindings>

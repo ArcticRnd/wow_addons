@@ -31,7 +31,8 @@ OUT = ESKY / "Modules"
 # Same order as Esky/Modules.lua
 MODULES = [
     "PewMeter", "BuffThanks", "GuildRankHighlight", "KillsToLevel", "RageAdvisor",
-    "GoblinGrind", "LootCount", "EmoteRoulette", "TidyBags", "UltimateShaman",
+    "GoblinGrind", "LootCount", "EmoteRoulette", "TidyBags", "HowNowBrownCow", "UltimateShaman",
+    "UltimateMage",
 ]
 
 

@@ -59,7 +59,7 @@ Esky:Define("RageAdvisor", {
 })
 
 Esky:Define("GoblinGrind", {
-    title = "Goblin Grind", version = "1.4.0", slash = "/grind",
+    title = "Goblin Grind", version = "1.3.0", slash = "/grind",
     icon = "Interface\\Icons\\INV_Misc_Coin_02",
     blurb = "Crafting profit and the cheapest skill-ups, priced by Auctionator.",
     sv = { "GoblinGrindDB" }, svChar = { "GoblinGrindCharDB" },
@@ -107,6 +107,21 @@ Esky:Define("TidyBags", {
     },
 })
 
+Esky:Define("HowNowBrownCow", {
+    title = "How Now Brown Cow", version = "1.0.0", slash = "/cow",
+    icon = "Interface\\Icons\\Ability_WarStomp",
+    blurb = "Automatically /moo at any Tauren who runs past. Not in towns, combat or instances.",
+    sv = { "HowNowBrownCowDB" },
+    options = {
+        { type = "toggle", key = "enabled", label = "Moo at passing Tauren" },
+        { type = "toggle", key = "dryRun", label = "Test mode: print instead of mooing" },
+        { type = "toggle", key = "enemies", label = "Moo at the other faction too" },
+        { type = "toggle", key = "highmountain", label = "Highmountain Tauren count as cows" },
+        { type = "toggle", key = "chatty", label = "Say so in chat every time" },
+        { type = "button", label = "Is it moo o'clock?", slash = "/cow status" },
+        { type = "note", text = "Cooldowns: /cow cd <minutes>, /cow gap <seconds>" },
+    },
+})
 
 Esky:Define("UltimateShaman", {
     title = "Ultimate Shaman", version = "0.2.0", slash = "/ush",
@@ -115,4 +130,13 @@ Esky:Define("UltimateShaman", {
     sv = { "UltimateShamanDB" },
     hosts = { "UltimateCombat" }, hostLabel = "Ultimate Combat (WoW Forever)",
     settings = "/ush",
+})
+
+Esky:Define("UltimateMage", {
+    title = "Ultimate Mage", version = "0.1.0", slash = "/umage",
+    icon = "Interface\\AddOns\\Esky\\Modules\\UltimateMage\\Media\\Icon",
+    blurb = "Mage module for Ultimate Combat: proc alerts, armor nags, pantry, sheep timer.",
+    sv = { "UltimateMageDB" },
+    hosts = { "UltimateCombat" }, hostLabel = "Ultimate Combat (WoW Forever)",
+    settings = "/umage",
 })
