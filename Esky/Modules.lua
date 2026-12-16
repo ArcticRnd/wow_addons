@@ -89,7 +89,7 @@ Esky:Define("EmoteRoulette", {
 })
 
 Esky:Define("TidyBags", {
-    title = "Tidy Bags", version = "2.0.0", slash = "/tidy",
+    title = "Tidy Bags", version = "2.0.2", slash = "/tidy",
     icon = "Interface\\Icons\\INV_Misc_Bag_08",
     blurb = "Sorts your Bagnon or Baganator bags and bank every time you open them, junk and food lowest first.",
     sv = { "TidyBagsDB", "BagnonAutoSortDB" },
@@ -108,13 +108,14 @@ Esky:Define("TidyBags", {
 })
 
 Esky:Define("HowNowBrownCow", {
-    title = "How Now Brown Cow", version = "1.0.0", slash = "/cow",
+    title = "How Now Brown Cow", version = "1.1.0", slash = "/cow",
     icon = "Interface\\Icons\\Ability_WarStomp",
     blurb = "Automatically /moo at any Tauren who runs past. Not in towns, combat or instances.",
     sv = { "HowNowBrownCowDB" },
     options = {
         { type = "toggle", key = "enabled", label = "Moo at passing Tauren" },
         { type = "toggle", key = "dryRun", label = "Test mode: print instead of mooing" },
+        { type = "toggle", key = "mooBack", label = "Moo back when someone moos at me (Tauren only)" },
         { type = "toggle", key = "enemies", label = "Moo at the other faction too" },
         { type = "toggle", key = "highmountain", label = "Highmountain Tauren count as cows" },
         { type = "toggle", key = "chatty", label = "Say so in chat every time" },
@@ -139,4 +140,12 @@ Esky:Define("UltimateMage", {
     sv = { "UltimateMageDB" },
     hosts = { "UltimateCombat" }, hostLabel = "Ultimate Combat (WoW Forever)",
     settings = "/umage",
+})
+
+Esky:Define("TallyHo", {
+    title = "Tally Ho", version = "1.1.0", slash = "/tally",
+    icon = "Interface\\Icons\\Ability_Tracking",
+    blurb = "Hunting list: red X's where your mobs died, loot drop rates, the fastest lap of the spawns and a target-next key.",
+    sv = { "TallyHoDB" },
+    settings = "/tally show",
 })

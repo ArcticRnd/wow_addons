@@ -2,11 +2,11 @@
 ## Title: Esky
 ## Notes: All of Myst's addons in one folder, packed on ice. Switch each one on or off from /esky.
 ## Author: Myst Demeanour
-## Version: 1.3.2
+## Version: 1.5.2
 ## AddonCompartmentFunc: Esky_OnCompartmentClick
 ## SavedVariables: EskyDB
 ## SavedVariablesPerCharacter: EskyCharDB
-## OptionalDeps: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0, Auctionator, TradeSkillMaster, Bagnon, Baganator, UltimateCombat, PewMeter, BuffThanks, GuildRankHighlight, KillsToLevel, RageAdvisor, GoblinGrind, LootCount, EmoteRoulette, BagnonAutoSort, TidyBags, HowNowBrownCow, UltimateShaman, UltimateMage
+## OptionalDeps: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0, Auctionator, TradeSkillMaster, Bagnon, Baganator, UltimateCombat, PewMeter, BuffThanks, GuildRankHighlight, KillsToLevel, RageAdvisor, GoblinGrind, LootCount, EmoteRoulette, BagnonAutoSort, TidyBags, HowNowBrownCow, UltimateShaman, UltimateMage, TallyHo
 ## Category: Bundles
 ## IconTexture: Interface\Icons\INV_Box_01
 
@@ -61,5 +61,9 @@ Modules\UltimateMage\Modules\Pantry.lua
 Modules\UltimateMage\Modules\Polymorph.lua
 Modules\UltimateMage\Modules\WheelCast.lua
 Modules\UltimateMage\Modules\Settings.lua
+Modules\TallyHo\Core.lua
+Modules\TallyHo\Pins.lua
+Modules\TallyHo\Window.lua
 # <<< modules
+Versions.lua
 Hub.lua

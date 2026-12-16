@@ -13,6 +13,12 @@
 -- switch off on that client and you get a keybind instead: "Moo at the last
 -- cow" clicks a hidden secure macro button, which is always allowed.
 --
+-- Moo back: if you're a Tauren yourself and someone /moos at you, you moo
+-- back at them, once per cooldown, so two of us running this can't get stuck
+-- in an endless moo-off. Replies are allowed in town (it'd be rude not to),
+-- but not in combat or instances. The game only tells us "Bob moos at you."
+-- as chat text, so this reads the English text; other locales won't spot it.
+--
 -- No combat log anywhere in here (it trips the Blizzard UI popup on Forever).
 -- Anything Midnight marks "secret" is skipped rather than guessed at.
 
@@ -29,12 +35,15 @@ local DEFAULTS = {
     gap = 30,             -- seconds between any two moos
     chatty = false,       -- say in chat every time we moo
     debug = false,        -- explain every skipped cow
+    mooBack = true,       -- if you're a Tauren, moo back at whoever moos at you
 }
 
 local db
 local KEY_BUTTON = "HowNowBrownCowButton"
 local SCAN_EVERY = 1      -- seconds
 local DELAY = 0.4         -- seconds between spotting and mooing (timer, not event)
+local REPLY_GAP = 3       -- seconds between moo-backs, whatever the global gap
+local REPLY_HUNT = 3      -- seconds we keep looking for the mooer's unit
 
 local function Say(text)
     print("|cffc8a165How Now Brown Cow:|r " .. text)
@@ -268,6 +277,85 @@ local function Scan()
     end
 end
 
+-- Moo back ------------------------------------------------------------------------------
+
+local function IAmCow()
+    local _, raceFile, raceID = Safe(UnitRace, "player")
+    if not raceFile and raceID then raceFile = COW_IDS[raceID] end
+    if not raceFile then return false end
+    return COWS[raceFile] or (MOOSE[raceFile] and db.highmountain) or false
+end
+
+-- "%s moos at you. Mooooooooooo." (enUS EmotesTextData). Only the bit we need.
+local function MoosAtMe(text)
+    return type(text) == "string" and text:find(" moos at you", 1, true) ~= nil
+end
+
+-- Their unit token right now, if we can see them anywhere
+local function FindUnit(guid)
+    if UnitTokenFromGUID then
+        local u = Safe(UnitTokenFromGUID, guid)
+        if u then return u end
+    end
+    for _, unit in ipairs(Candidates()) do
+        if Safe(UnitGUID, unit) == guid then return unit end
+    end
+    return nil
+end
+
+-- Why we're not replying (nil means moo back).
+local function WhyNotReply(guid)
+    if not db.mooBack then return "moo back is off" end
+    if not IAmCow() then return "you're not a cow" end
+    if IsInInstance() then return "you're in an instance" end
+    if InCombat() then return "you're in combat" end
+    if ChatLocked() then return "chat is locked" end
+    if UnitIsDeadOrGhost("player") then return "you're dead" end
+    if guid == playerGUID then return "that was you" end
+    if OnCooldown(guid) then return "already mooed with them recently" end
+    if GetTime() - lastMoo < REPLY_GAP then return "mooed a moment ago" end
+    return nil
+end
+
+local function MooBack(name, guid, tries)
+    local why = WhyNotReply(guid)
+    if why then Debug("not mooing back at " .. name .. ": " .. why) return end
+    local unit = FindUnit(guid)
+    if not unit and tries > 0 then
+        C_Timer.After(1, function() MooBack(name, guid, tries - 1) end)
+        return
+    end
+    -- Claim the cooldown now, so a second moo from them can't queue a second reply
+    mooed[guid] = GetTime()
+    lastMoo = GetTime()
+    if db.dryRun then
+        Say("|cff80c0ff(test)|r would /moo back at " .. name .. ".")
+        return
+    end
+    if db.autoBlocked then
+        OfferKey(name, guid)
+        return
+    end
+    lastAuto = GetTime()
+    -- The live unit if we can see them, else their name (works within emote range)
+    local ok, restricted = PerformEmote("MOO", unit or name)
+    if ok and not restricted then
+        if db.chatty then Say("mooed back at " .. name .. ".") end
+    else
+        Debug("the game said no to mooing back at " .. name .. ".")
+    end
+end
+
+local function OnTextEmote(text, sender, guid)
+    if not db or issecret(text) or issecret(sender) or issecret(guid) then return end
+    if not MoosAtMe(text) or type(guid) ~= "string" or type(sender) ~= "string" then return end
+    local name = sender
+    -- Forever: no realms, keep the short name for the macro and the emote
+    if not IS_RETAIL then name = sender:match("^[^-]+") or sender end
+    -- A beat later, from a timer: feels natural, and never straight from the event
+    C_Timer.After(0.8 + math.random() * 0.7, function() MooBack(name, guid, REPLY_HUNT) end)
+end
+
 -- Being told off by the game ----------------------------------------------------------
 
 local function OnBlocked()
@@ -287,7 +375,8 @@ f:RegisterEvent("ADDON_ACTION_FORBIDDEN")
 f:RegisterEvent("ADDON_ACTION_BLOCKED")
 f:RegisterEvent("PLAYER_TARGET_CHANGED")
 f:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
-f:SetScript("OnEvent", function(_, event, arg1)
+f:RegisterEvent("CHAT_MSG_TEXT_EMOTE")
+f:SetScript("OnEvent", function(_, event, arg1, ...)
     if event == "ADDON_LOADED" then
         if arg1 ~= ADDON then return end
         HowNowBrownCowDB = HowNowBrownCowDB or {}
@@ -299,6 +388,9 @@ f:SetScript("OnEvent", function(_, event, arg1)
     elseif event == "PLAYER_LOGIN" then
         playerGUID = UnitGUID("player")
         C_Timer.NewTicker(SCAN_EVERY, Scan)
+    elseif event == "CHAT_MSG_TEXT_EMOTE" then
+        local guid = select(11, ...) -- 12th payload argument
+        OnTextEmote(arg1, (...), guid)
     elseif event == "ADDON_ACTION_FORBIDDEN" or event == "ADDON_ACTION_BLOCKED" then
         if arg1 == ADDON and db then OnBlocked() end
     else
@@ -314,6 +406,7 @@ end)
 local function Status()
     Say("auto moo " .. OnOff(db.enabled) .. ", test mode " .. OnOff(db.dryRun) ..
         ", other faction " .. OnOff(db.enemies) .. ", Highmountain " .. OnOff(db.highmountain) ..
+        ", moo back " .. OnOff(db.mooBack) ..
         ", same cow every " .. db.cooldown .. " min, any cow every " .. db.gap .. " s.")
     if db.autoBlocked then Say("this client blocked automatic moos, so you get the keybind instead (/cow unblock).") end
     local why = WhyNotHere()
@@ -321,7 +414,7 @@ local function Status()
 end
 
 local function Help()
-    Say("/cow  on | off | test | enemies | highmountain | chatty | debug")
+    Say("/cow  on | off | test | back | enemies | highmountain | chatty | debug")
     Say("/cow cd <minutes>  same cow cooldown,  /cow gap <seconds>  time between any moos")
     Say("/cow status | reset (forget who we've mooed) | unblock")
 end
@@ -347,6 +440,8 @@ SlashCmdList.HOWNOWBROWNCOW = function(msg)
         Toggle("enemies", "mooing at the other faction")
     elseif cmd == "highmountain" or cmd == "moose" then
         Toggle("highmountain", "Highmountain Tauren count as cows")
+    elseif cmd == "back" or cmd == "mooback" then
+        Toggle("mooBack", "moo back when someone moos at you (Tauren only)")
     elseif cmd == "chatty" then
         Toggle("chatty", "chat line after every moo")
     elseif cmd == "debug" then

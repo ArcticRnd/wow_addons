@@ -1,0 +1,13 @@
+<Bindings>
+    <Binding name="CLICK TallyHoTargetButton:LeftButton" header="TALLYHO" category="ADDONS">
+    </Binding>
+    <Binding name="TALLYHO_ADD" category="ADDONS">
+        TallyHo_AddTarget()
+    </Binding>
+    <Binding name="TALLYHO_HUNT" category="ADDONS">
+        TallyHo_ToggleHunt()
+    </Binding>
+    <Binding name="TALLYHO_WINDOW" category="ADDONS">
+        TallyHo_ToggleWindow()
+    </Binding>
+</Bindings>

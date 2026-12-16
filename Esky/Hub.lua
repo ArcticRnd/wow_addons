@@ -4,6 +4,7 @@ local ADDON, Esky = ...
 
 local GOLD = "|cffffd100"
 local GREY = "|cff9d9d9d"
+local RED = "|cffff4040"
 local ICON = "Interface\\Icons\\INV_Box_01"
 local ROW_H = 50
 
@@ -71,6 +72,10 @@ function Esky:StatusText(key)
     local s = m.state
     if s == "running" then return "|cff40ff40Running.|r" end
     if s == "off" then return GREY .. "Off. Tick it to pack it.|r" end
+    if s == "standalone" and self:StaleStandalone(key) then
+        return RED .. "Old standalone v" .. self:StaleStandalone(key) .. " is running, not this v" .. m.version ..
+            ". Update it, or turn it off and /reload.|r"
+    end
     if s == "standalone" then
         return "|cffff9933Napping: the standalone " .. m.title .. " addon is on, so it gets the job. " ..
             "Turn that one off to use this.|r"
@@ -85,6 +90,7 @@ end
 local function ShortStatus(key)
     local m = Esky.modules[key]
     if Esky:IsPending(key) then return GOLD .. "after /reload|r" end
+    if Esky:StaleStandalone(key) then return RED .. "old standalone v" .. Esky:StaleStandalone(key) .. "|r" end
     local words = {
         running = "|cff40ff40running|r", off = GREY .. "off|r", standalone = "|cffff9933standalone|r",
         nohost = "|cffff5555needs " .. tostring(m.hostLabel) .. "|r", class = GREY .. "other class|r",
@@ -207,6 +213,15 @@ local function RefreshHub()
         row.check:SetChecked(Esky:IsWanted(key))
         row.status:SetText(Esky:StatusText(key))
         row.icon:SetDesaturated(m.state ~= "running")
+        local stale = Esky:StaleStandalone(key)
+        local line = m.title .. "  " .. GREY .. "v" .. m.version .. "  " .. m.slash .. "|r"
+        if stale then line = line .. "  " .. RED .. "standalone v" .. stale .. " is older!|r" end
+        row.name:SetText(line)
+        if stale then
+            row.bg:SetColorTexture(1, 0.15, 0.15, 0.22)
+        else
+            row.bg:SetColorTexture(1, 1, 1, row.shade)
+        end
         if m.state == "standalone" then
             row.button:SetText("Grab settings")
             row.button:Enable()
@@ -221,6 +236,19 @@ local function RefreshHub()
         hub.footer:SetText(GREY .. "Ticks take effect after a /reload (the game can't unload code).|r")
     end
     hub.minimap:SetChecked(not EskyDB.minimap.hide)
+
+    -- Up top: a newer Esky, or old standalones, beat the usual welcome line.
+    local newer = Esky:NewerEsky()
+    local stale = #Esky:StaleStandalones()
+    if newer then
+        hub.sub:SetText(RED .. "A newer Esky (" .. newer .. ") is out. You've got " .. Esky.version ..
+            ". Grab the latest, then /reload.|r")
+    elseif stale > 0 then
+        hub.sub:SetText(RED .. (stale == 1 and "1 standalone addon is" or stale .. " standalone addons are") ..
+            " older than Esky's copy and running instead of it. See the red rows.|r")
+    else
+        hub.sub:SetText("All of Myst's addons, packed on ice. Tick the ones you want along for the ride.")
+    end
 end
 Esky.OnStateChanged = RefreshHub
 
@@ -252,7 +280,11 @@ local function BuildHub()
 
     local sub = f:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     sub:SetPoint("TOPLEFT", 16, -32)
+    sub:SetPoint("RIGHT", f, "RIGHT", -16, 0)
+    sub:SetJustifyH("LEFT")
+    sub:SetWordWrap(false)
     sub:SetText("All of Myst's addons, packed on ice. Tick the ones you want along for the ride.")
+    f.sub = sub
 
     for i, key in ipairs(Esky.order) do
         local m = Esky.modules[key]
@@ -263,7 +295,9 @@ local function BuildHub()
 
         local bg = row:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints()
-        bg:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.03 or 0.06)
+        row.shade = i % 2 == 0 and 0.03 or 0.06
+        bg:SetColorTexture(1, 1, 1, row.shade)
+        row.bg = bg
 
         row.icon = row:CreateTexture(nil, "ARTWORK")
         row.icon:SetSize(32, 32)
@@ -283,6 +317,7 @@ local function BuildHub()
         local name = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
         name:SetPoint("TOPLEFT", 74, -4)
         name:SetText(m.title .. "  " .. GREY .. "v" .. m.version .. "  " .. m.slash .. "|r")
+        row.name = name
 
         local blurb = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
         blurb:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -2)
@@ -377,7 +412,9 @@ function Esky.SetMinimap(show)
 end
 
 local function OnTooltipShow(tt)
-    tt:AddLine("Esky", 1, 1, 1)
+    tt:AddLine("Esky " .. GREY .. Esky.version .. "|r", 1, 1, 1)
+    local newer = Esky:NewerEsky()
+    if newer then tt:AddLine(RED .. "Esky " .. newer .. " is out. Grab the latest, then /reload.|r") end
     for _, key in ipairs(Esky.order) do
         tt:AddDoubleLine(Esky.modules[key].title, ShortStatus(key), 0.9, 0.9, 0.9)
     end
@@ -443,11 +480,13 @@ SlashCmdList.ESKY = function(msg)
             Esky.Print(Esky.modules[key].title .. " " .. (cmd == "on" and "packed" or "left at home") ..
                 ". /reload to make it so.")
         end
+    elseif cmd == "version" or cmd == "versions" or cmd == "v" then
+        Esky.PrintVersions(rest:lower())
     elseif cmd == "minimap" then
         Esky.SetMinimap(EskyDB.minimap.hide)
     elseif cmd == "reload" then
         ReloadUI()
     else
-        Esky.Print("/esky (the window), /esky list, /esky on|off <module>, /esky import <module>, /esky minimap, /esky reload")
+        Esky.Print("/esky (the window), /esky list, /esky on|off <module>, /esky import <module>, /esky version, /esky minimap, /esky reload")
     end
 end
