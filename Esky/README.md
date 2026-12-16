@@ -2,7 +2,7 @@
 
 All of Myst's addons in one folder, packed on ice. Install one addon, tick the modules you want in one window, and leave the rest at home. The standalone addons still exist and still work on their own; Esky is the "grab the lot" option.
 
-- Version 1.5.3
+- Version 1.5.4
 - Slash: `/esky`
 - Retail (Midnight, interface 120107 / 120200) via `Esky.toc`, WoW Forever (16001) via `Esky_Forever.toc`
 

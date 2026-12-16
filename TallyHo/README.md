@@ -98,6 +98,7 @@ Under **Key Bindings > AddOns > Tally Ho**: Target the next mob on the list, Add
 
 ## Changes
 
+- **1.1.1:** its own icon (a cranky drop bear guarding a mud map) in the addon list, AddOn compartment and minimap button.
 - **1.1.0:** minimap X's work out distances from the map's size in yards instead of the world position (likely why they never showed on WoW Forever), and learn the size by walking if the game won't say. The in range alert scans every nameplate twice a second instead of only catching the moment one appears, re-alerts when your target dies, and warns when enemy nameplates are off. New `/tally debug`.
 - **1.0.0:** first release.
 - Saved in `TallyHoDB`.

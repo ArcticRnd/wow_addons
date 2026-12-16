@@ -143,7 +143,7 @@ Esky:Define("UltimateMage", {
 })
 
 Esky:Define("TallyHo", {
-    title = "Tally Ho", version = "1.1.0", slash = "/tally",
+    title = "Tally Ho", version = "1.1.1", slash = "/tally",
     icon = "Interface\\Icons\\Ability_Tracking",
     blurb = "Hunting list: red X's where your mobs died, loot drop rates, the fastest lap of the spawns and a target-next key.",
     sv = { "TallyHoDB" },

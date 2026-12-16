@@ -24,9 +24,9 @@
 local ADDON, ns = ...
 _G.TallyHo = ns
 
-ns.version = "1.1.0"
+ns.version = "1.1.1"
 ns.GOLD = "|cffffd100"
-ns.ICON = "Interface\\Icons\\Ability_Tracking"
+ns.ICON = "Interface\\AddOns\\TallyHo\\Media\\Icon"
 
 local issecret = issecretvalue or function() return false end
 local function Plain(v) return v ~= nil and not issecret(v) end
