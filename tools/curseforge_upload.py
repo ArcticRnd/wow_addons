@@ -135,6 +135,18 @@ def ids_at(ref):
         return {}
 
 
+def ids_broken_at(ref):
+    """True if the tag had a project-ids.json that wasn't valid JSON (so nothing went up then)."""
+    text = git("show", f"{ref}:curseforge/project-ids.json")
+    if not text:
+        return False
+    try:
+        json.loads(text)
+        return False
+    except json.JSONDecodeError:
+        return True
+
+
 def version_at(ref, folder):
     toc = tocs_of(folder)[0]
     text = git("show", f"{ref}:{folder.name}/{toc.name}")
@@ -250,6 +262,11 @@ def main():
         return 1
 
     prev = prev_v_tag(args.tag)
+    # A v-tag whose ids file was broken uploaded nothing, so it's no yardstick
+    # for "already on CurseForge": compare with the last tag that could upload.
+    while prev and ids_broken_at(prev):
+        note(f"{prev}: its {IDS_FILE.name} wasn't valid JSON, so nothing was uploaded then; looking further back.")
+        prev = prev_v_tag(prev)
     prev_ids = ids_at(prev) if prev else {}
     print(f"Release {args.tag}, previous v-tag: {prev or 'none'}")
 
