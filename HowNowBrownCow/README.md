@@ -17,6 +17,16 @@ It keeps its manners:
 - **Global gap:** at most one moo every 30 seconds, however many cows are grazing nearby.
 - **Own faction only** by default. The other faction does see emotes, but mooing at a hostile cow in War Mode is how you end up as a corpse with a story. Turn it on with `/cow enemies` if you like living dangerously.
 
+## Moo back
+
+Playing a Tauren (or a Highmountain Tauren, if they count as cows for you)? When someone `/moo`s at you, you moo straight back about a second later. Manners matter.
+
+- **Works in town too.** It's a reply, and ignoring a moo is just rude. Still nothing in combat, in instances or while you're dead.
+- **One reply per player per cooldown** (the same 10 minutes as above). If you mooed at them first, their moo back doesn't get another one, so two people running this addon can't moo at each other forever.
+- It aims at the player if it can see them (nameplate, target, mouseover), otherwise at their name, which works as long as they're close.
+- The game only tells addons "Bob moos at you." as chat text, so this works on English clients only.
+- `/cow back` switches it off and on. Test mode prints "would /moo back at Bob" instead.
+
 **Turn on friendly nameplates** (Shift+V, or Options > Nameplates) or it can only spot cows you target or mouse over.
 
 ## Slash commands
@@ -30,6 +40,7 @@ It keeps its manners:
 | `/cow test` | Test mode: prints "would /moo at Bob" in your chat instead of mooing. Same rules otherwise. |
 | `/cow cd <minutes>` | How long before the same cow gets mooed again (default 10) |
 | `/cow gap <seconds>` | Shortest gap between any two moos (default 30, minimum 2) |
+| `/cow back` | Moo back when someone moos at you, if you're a Tauren (default on) |
 | `/cow enemies` | Also moo at the other faction's cows |
 | `/cow highmountain` | Whether Highmountain Tauren count (default yes) |
 | `/cow chatty` | A chat line every time it moos |

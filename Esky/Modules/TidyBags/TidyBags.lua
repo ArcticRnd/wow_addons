@@ -44,6 +44,7 @@ local SHOP_FRAMES = {
 }
 
 local db
+local warned = false -- said the "something keeps moving things back" line this session
 local lastSort = {}  -- [id] = GetTime() of our last auto sort
 local DELAY = 0.3    -- give the bag addon a moment to lay out its items first
 local atBank = false
@@ -153,15 +154,48 @@ local GROUPS = {
     },
 }
 
--- Every slot in the window that belongs to a group, in bag/slot order.
+-- Which kind of bag this is. Items only swap between bags of the same kind:
+-- the reagent bag (and reagent bank) only take reagents, and Classic profession
+-- bags (herb, mining, soul shard, quiver...) only take their own stuff. Food
+-- that is also a crafting reagent, like Winter Veil's Ice Cold Milk, can sit in
+-- the reagent bag, and swapping a cookie into its place gets "Only Reagents can
+-- be placed in Reagent Bags".
+local BagIndex = Enum and Enum.BagIndex or {}
+local REAGENT_BAGS = {}
+for _, key in ipairs({ "ReagentBag", "Reagentbank", "ReagentBank" }) do
+    if BagIndex[key] then REAGENT_BAGS[BagIndex[key]] = true end
+end
+
+local function BagKind(bag)
+    if REAGENT_BAGS[bag] then return "reagent" end
+    local family
+    if Container.GetContainerNumFreeSlots then
+        family = select(2, Container.GetContainerNumFreeSlots(bag))
+    elseif GetContainerNumFreeSlots then
+        family = select(2, GetContainerNumFreeSlots(bag))
+    end
+    if family and family ~= 0 then return "family" .. family end
+    return "normal"
+end
+
+-- Every slot in the window that belongs to a group, in bag/slot order, split
+-- up by kind of bag ([kind] = list of slots).
 local function GroupSlots(frame, group)
-    local slots = {}
+    local pools, order = {}, {}
     for _, bag in ipairs(frame.Bags or {}) do
         local cached = frame.IsCached and frame:IsCached(bag)
         if not cached and (not frame.IsShowingBag or frame:IsShowingBag(bag)) then
+            local kind
             for slot = 1, NumSlots(bag) do
                 local id, quality, count, locked = SlotInfo(bag, slot)
                 if id and group.match(id, quality) then
+                    kind = kind or BagKind(bag)
+                    local slots = pools[kind]
+                    if not slots then
+                        slots = {}
+                        pools[kind] = slots
+                        order[#order + 1] = kind
+                    end
                     local s1, s2, s3 = group.score(id, count)
                     slots[#slots + 1] = { bag = bag, slot = slot, id = id, count = count,
                                           s1 = s1, s2 = s2, s3 = s3, locked = locked }
@@ -169,15 +203,19 @@ local function GroupSlots(frame, group)
             end
         end
     end
-    return slots
+    local list = {}
+    for i, kind in ipairs(order) do list[i] = pools[kind] end
+    return list
 end
 
+-- Ties keep the order they're already in (pos = where the slot sits in the
+-- list). Equal-price junk never gets shuffled for the sake of it, so there's
+-- nothing for us and the bag addon's own sort to argue about.
 local function Before(a, b)
     if a.s1 ~= b.s1 then return a.s1 < b.s1 end
     if a.s2 ~= b.s2 then return a.s2 < b.s2 end
     if a.s3 ~= b.s3 then return a.s3 < b.s3 end
-    if a.id ~= b.id then return a.id < b.id end
-    return a.count < b.count
+    return a.pos < b.pos
 end
 
 local lastBagEvent = 0 -- GetTime() of the latest BAG_UPDATE
@@ -189,31 +227,39 @@ local function StopTidy(id)
 end
 
 -- One step: find the first slot (in any switched-on group) holding the wrong
--- item and swap the right one into it. Returns "busy", "moved" or "done".
-local function Step(target)
+-- item and swap the right one into it. Returns "busy", "moved", "done",
+-- "refused" when the game wouldn't take the swap, or "loop" when the swap it
+-- wants is one it already made this pass (someone moved it back).
+local function Step(target, seen)
     for _, group in ipairs(GROUPS) do
         if db[group.key] then
-            local slots = GroupSlots(target, group)
-            for _, s in ipairs(slots) do
-                if s.locked then return "busy" end -- previous swap still landing
-            end
+            for _, slots in ipairs(GroupSlots(target, group)) do
+                for _, s in ipairs(slots) do
+                    if s.locked then return "busy" end -- previous swap still landing
+                end
 
-            local want = {}
-            for i, s in ipairs(slots) do want[i] = s end
-            table.sort(want, Before)
+                local want = {}
+                for i, s in ipairs(slots) do
+                    s.pos = i
+                    want[i] = s
+                end
+                table.sort(want, Before)
 
-            for i, s in ipairs(slots) do
-                local w = want[i]
-                -- Same item, different stack size: leave it. Dropping one stack of
-                -- an item onto another of the same item merges them, not swaps.
-                if s.id ~= w.id then
-                    Pickup(w.bag, w.slot)
-                    Pickup(s.bag, s.slot) -- drop onto a different item = swap
-                    if CursorHasItem and CursorHasItem() then
-                        ClearCursor() -- the game said no; give up politely
-                        return "done"
+                for i, s in ipairs(slots) do
+                    local w = want[i]
+                    -- Same item, different stack size: leave it. Dropping one stack of
+                    -- an item onto another of the same item merges them, not swaps.
+                    if s.id ~= w.id then
+                        local swap = w.bag .. ":" .. w.slot .. ">" .. s.bag .. ":" .. s.slot
+                        if seen and seen[swap] then return "loop" end
+                        Pickup(w.bag, w.slot)
+                        Pickup(s.bag, s.slot) -- drop onto a different item = swap
+                        if CursorHasItem and CursorHasItem() then
+                            ClearCursor() -- the game said no; give up politely
+                            return "refused"
+                        end
+                        return "moved", swap, #slots
                     end
-                    return "moved"
                 end
             end
         end
@@ -235,6 +281,7 @@ local function StartTidy(driver, id)
     if not driver.Target(id) then return end
 
     local started, moves = GetTime(), 0
+    local seen, limit = {}, 20
     local sawMove = not driver.MovesLater(id)
     local needQuiet = true
 
@@ -258,9 +305,26 @@ local function StartTidy(driver, id)
             needQuiet = false
         end
 
-        local result = Step(target)
+        local result, swap, size = Step(target, seen)
+        -- A tidy never needs the same swap twice, or more swaps than there are
+        -- slots in the piles. If either happens, something else (the bag addon's
+        -- own sorter, usually) is moving things back: stop rather than play tug
+        -- of war with it.
         if result == "moved" then
             moves = moves + 1
+            seen[swap] = true
+            limit = math.max(limit, (size or 0) * 2)
+        end
+        if result == "loop" or moves > limit then
+            StopTidy(id)
+            if not warned then
+                warned = true
+                Say("something keeps moving your junk/food back (the bag addon's own sort?), so I've stopped tidying this time.")
+            end
+        elseif result == "refused" then
+            -- Stop for this sort rather than trying the same swap again and
+            -- filling the screen with red error text.
+            StopTidy(id)
         elseif result == "done" then
             -- Only finish once the bags have been still for a while, in case the
             -- sort had another burst left in it. Otherwise look again.
@@ -407,7 +471,16 @@ function Baganator.Target(id)
     return bagTargets[id]
 end
 
-function Baganator.Busy() return false end
+-- Baganator sorts in steps: its view's sortManager has a timer or an OnUpdate
+-- set while it's waiting to take the next step. Don't touch anything until
+-- it's finished, or it moves our swaps straight back.
+function Baganator.Busy(id)
+    local frame = Baganator.ShownView(id)
+    local view = frame and Sortable(frame)
+    local sm = view and view.sortManager
+    if not sm then return false end
+    return sm.timer ~= nil or (sm.GetScript and sm:GetScript("OnUpdate") ~= nil)
+end
 function Baganator.MovesLater() return true end -- it sorts step by step on bag events
 
 -- Baganator's own "Auto sort on open" setting, read straight from its saved

@@ -14,8 +14,10 @@ wrapped in a function:
 so nothing runs until Esky decides the module should. The wrapper sits on the
 first line, so line numbers in error messages match the standalone file.
 Media folders are copied, and "Interface\\AddOns\\<Name>\\" paths repointed.
-Finally it writes the module file list into both Esky TOCs, between the
-"# >>> modules" and "# <<< modules" lines.
+It writes the module file list into both Esky TOCs, between the
+"# >>> modules" and "# <<< modules" lines, and copies each standalone's
+"## Version:" into its entry in Esky/Modules.lua, so Esky always knows which
+version of each module it carries (it warns when a standalone is older).
 
 Rerun it whenever a standalone addon changes, then bump Esky's version.
 """
@@ -32,7 +34,7 @@ OUT = ESKY / "Modules"
 MODULES = [
     "PewMeter", "BuffThanks", "GuildRankHighlight", "KillsToLevel", "RageAdvisor",
     "GoblinGrind", "LootCount", "EmoteRoulette", "TidyBags", "HowNowBrownCow", "UltimateShaman",
-    "UltimateMage",
+    "UltimateMage", "TallyHo",
 ]
 
 
@@ -51,6 +53,27 @@ def toc_files(name):
             sys.exit(f"{name}: don't know how to pack {rel}")
         files.append(rel)
     return files
+
+
+def toc_version(name):
+    toc = ROOT / name / f"{name}.toc"
+    m = re.search(r"(?m)^## Version:\s*(\S+)", toc.read_text(encoding="utf-8-sig"))
+    if not m:
+        sys.exit(f"{name}: no '## Version:' line in {toc.name}")
+    return m.group(1)
+
+
+def sync_versions():
+    """Write each standalone's TOC version into its Esky:Define in Modules.lua."""
+    path = ESKY / "Modules.lua"
+    text = path.read_text(encoding="utf-8")
+    for name in MODULES:
+        ver = toc_version(name)
+        pat = re.compile(r'(Esky:Define\("%s",\s*\{[^}]*?\bversion\s*=\s*")([^"]*)(")' % re.escape(name))
+        text, n = pat.subn(lambda m: m.group(1) + ver + m.group(3), text, count=1)
+        if n != 1:
+            sys.exit(f"Modules.lua: couldn't find version = \"...\" in the {name} entry")
+    path.write_text(text, encoding="utf-8")
 
 
 def wrap(name, source):
@@ -99,6 +122,8 @@ def main():
             bindings.append(inner.strip("\n"))
     bindings.append("</Bindings>")
     (ESKY / "Bindings.xml").write_text("\n".join(bindings) + "\n", encoding="utf-8")
+
+    sync_versions()
 
     # Libraries: the same embeds the standalones carry.
     libs = ESKY / "Libs"

@@ -2,7 +2,7 @@
 
 All of Myst's addons in one folder, packed on ice. Install one addon, tick the modules you want in one window, and leave the rest at home. The standalone addons still exist and still work on their own; Esky is the "grab the lot" option.
 
-- Version 1.3.2
+- Version 1.5.2
 - Slash: `/esky`
 - Retail (Midnight, interface 120107 / 120200) via `Esky.toc`, WoW Forever (16001) via `Esky_Forever.toc`
 
@@ -22,6 +22,7 @@ All of Myst's addons in one folder, packed on ice. Install one addon, tick the m
 | How Now Brown Cow | `/cow` | | Small Esky panel |
 | Ultimate Shaman | `/ush` | Ultimate Combat (WoW Forever) | Ultimate Combat's settings window |
 | Ultimate Mage | `/umage` | Ultimate Combat (WoW Forever) | Ultimate Combat's settings window |
+| Tally Ho | `/tally` | | Its own window |
 
 Each module keeps every slash command it has as a standalone addon.
 
@@ -37,7 +38,7 @@ Open it with `/esky`, the minimap button, or the AddOn compartment (the puzzle p
 
 A module that's off does nothing at all: its code never runs, so no frames, no events, no slash commands.
 
-Other commands: `/esky list`, `/esky on <module>`, `/esky off <module>`, `/esky import <module>`, `/esky minimap`, `/esky reload`. A module can be named like `pewmeter`, `pew meter` or by its slash, `pew`.
+Other commands: `/esky list`, `/esky on <module>`, `/esky off <module>`, `/esky import <module>`, `/esky version`, `/esky minimap`, `/esky reload`. A module can be named like `pewmeter`, `pew meter` or by its slash, `pew`.
 
 ## One minimap button
 
@@ -55,6 +56,18 @@ Moving across is painless:
 
 The hub's "Grab settings" button (or `/esky import <module>`) copies them again on demand, while the standalone is still on.
 
+## Staying up to date
+
+Addons can't go online, so Esky can't check CurseForge itself. It does what the big raid addons do: it swaps version numbers with other people running Esky, using hidden addon messages in guild and group chat (nobody sees them in chat).
+
+- At login, and when you join a group, Esky says hello with its version. Anyone with a newer Esky answers, after a short random wait, and only one or two of them do.
+- If someone has a newer Esky, you get one line in chat straight away, and a red reminder after every login or `/reload` until you update: "a newer Esky (1.5.0) is out. You've got 1.4.0. Grab the latest, then /reload." The top of the hub and the minimap button's tooltip say it too.
+- When Esky itself gets updated, the first login after says so and lists the modules whose version changed.
+- If a standalone addon is the one running (its Esky module naps) but it's older than the copy inside Esky, its row in the hub turns red with both version numbers, the top of the hub says how many, and chat reminds you after every `/reload`. Update the standalone, or turn it off and `/reload` to use Esky's copy.
+- `/esky version` lists Esky's version, the newest one heard, and every module next to its standalone's version. `/esky version forget` clears a reminder. A version that nobody mentions again for 30 days is forgotten anyway.
+
+It only knows about versions other Esky users have. If nobody you group with or share a guild with runs a newer one, there's nothing to hear.
+
 ## Saved settings
 
 Everything lives in `EskyDB` (account) and `EskyCharDB` (per character). Inside, each module's settings are kept under the standalone's own name (`PewMeterDB`, `KillsToLevelDB` and so on), so they stay separate per module.
@@ -63,7 +76,7 @@ Everything lives in `EskyDB` (account) and `EskyCharDB` (per character). Inside,
 
 The modules are the standalone addons' own code, not rewrites. `tools/build_esky.py` copies each standalone's Lua files into `Esky/Modules/<Name>/`, wraps each file in a function (on its first line, so error line numbers still match the standalone file), copies media, merges the key bindings into `Esky/Bindings.xml`, and writes the file list into both Esky TOCs.
 
-**After changing a standalone addon, run `python3 tools/build_esky.py` and bump Esky's version.** Don't edit `Esky/Modules` by hand.
+**After changing a standalone addon, run `python3 tools/build_esky.py` and bump Esky's version.** Don't edit `Esky/Modules` by hand. The build also copies each standalone's TOC version into `Modules.lua`, which is what the old-standalone warning compares against. Esky's own version comes from its TOC at load.
 
 At load, `Core.lua` runs each module that's on, has its host and isn't running standalone, inside a small environment that:
 
