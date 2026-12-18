@@ -482,11 +482,13 @@ SlashCmdList.ESKY = function(msg)
         end
     elseif cmd == "version" or cmd == "versions" or cmd == "v" then
         Esky.PrintVersions(rest:lower())
+    elseif cmd == "share" then
+        Esky.SetSharing(rest:lower())
     elseif cmd == "minimap" then
         Esky.SetMinimap(EskyDB.minimap.hide)
     elseif cmd == "reload" then
         ReloadUI()
     else
-        Esky.Print("/esky (the window), /esky list, /esky on|off <module>, /esky import <module>, /esky version, /esky minimap, /esky reload")
+        Esky.Print("/esky (the window), /esky list, /esky on|off <module>, /esky import <module>, /esky version, /esky share on|off, /esky minimap, /esky reload")
     end
 end

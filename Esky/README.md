@@ -2,7 +2,7 @@
 
 All of Myst's addons in one folder, packed on ice. Install one addon, tick the modules you want in one window, and leave the rest at home. The standalone addons still exist and still work on their own; Esky is the "grab the lot" option.
 
-- Version 1.5.4
+- Version 1.6.0
 - Slash: `/esky`
 - Retail (Midnight, interface 120107 / 120200) via `Esky.toc`, WoW Forever (16001) via `Esky_Forever.toc`
 
@@ -38,7 +38,7 @@ Open it with `/esky`, the minimap button, or the AddOn compartment (the puzzle p
 
 A module that's off does nothing at all: its code never runs, so no frames, no events, no slash commands.
 
-Other commands: `/esky list`, `/esky on <module>`, `/esky off <module>`, `/esky import <module>`, `/esky version`, `/esky minimap`, `/esky reload`. A module can be named like `pewmeter`, `pew meter` or by its slash, `pew`.
+Other commands: `/esky list`, `/esky on <module>`, `/esky off <module>`, `/esky import <module>`, `/esky version`, `/esky share on|off`, `/esky minimap`, `/esky reload`. A module can be named like `pewmeter`, `pew meter` or by its slash, `pew`.
 
 ## One minimap button
 
@@ -67,6 +67,14 @@ Addons can't go online, so Esky can't check CurseForge itself. It does what the 
 - `/esky version` lists Esky's version, the newest one heard, and every module next to its standalone's version. `/esky version forget` clears a reminder. A version that nobody mentions again for 30 days is forgotten anyway.
 
 It only knows about versions other Esky users have. If nobody you group with or share a guild with runs a newer one, there's nothing to hear.
+
+## Who's on Esky
+
+Anyone in your guild or group can ask, with a hidden addon message, who's running Esky. Your Esky answers them alone, by hidden whisper, with its version, which game client you're on, and which modules you have on (running, off, or napping because the standalone is on). It waits a random second or few first, so a big guild doesn't all answer at once, and it answers the same person at most once every 30 seconds and five people a minute.
+
+Nothing else is sent: no character details, settings or anything you've done in game.
+
+`/esky share off` keeps your module list to yourself, so you answer with your version only. `/esky share on` turns it back on, and `/esky share` says which you've got.
 
 ## Saved settings
 
