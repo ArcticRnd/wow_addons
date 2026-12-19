@@ -9,7 +9,7 @@ local ADDON_NAME, ns = ...
 if ns.skip then return end
 local UC = UltimateCombat
 
-local VERSION = "0.2.0"
+local VERSION = "0.2.1"
 
 UC:RegisterClass("SHAMAN", {
     addon = ADDON_NAME,

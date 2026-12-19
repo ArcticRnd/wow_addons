@@ -72,3 +72,7 @@ Copy the `UltimateMage` folder into `World of Warcraft\_forever_\Interface\AddOn
 v0.1.0. Tested only outside the game: the real Ultimate Combat 0.5.2-beta core plus this addon, loaded in a Lua 5.1 harness with stubbed WoW API (alerts, procs, pantry, Polymorph break detection, scroll to buff, every settings page in the real settings window, hidden "secret" values, side by side with Ultimate Shaman). Not yet tried in game, so `/umage check` is your friend if something doesn't show.
 
 English only for now; other client languages see English text with their own spell names.
+
+## Esky check
+
+If Esky itself isn't loaded, this addon answers the hidden "who's running Esky?" check from your guild or group: it whispers the asker, as a hidden addon message, which of these addons you have on and their versions. Nothing shows in chat, and it never speaks first. `/eskyshare off` stops it answering, `/eskyshare on` turns it back on.

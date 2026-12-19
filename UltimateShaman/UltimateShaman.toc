@@ -2,11 +2,11 @@
 ## Title: |cff0070deUltimate Shaman|r
 ## Notes: Class module of Ultimate Combat for Shamans in World of Warcraft: Forever: shock and Purge alerts, shield and weapon imbue nags, totem timers, and scroll the mouse wheel to cast a missing buff.
 ## Author: Myst Demeanour
-## Version: 0.2.0
+## Version: 0.2.1
 ## IconTexture: Interface\AddOns\UltimateShaman\Media\Icon
 ## OptionalDeps: UltimateCombat
 ## Group: UltimateCombat
-## SavedVariables: UltimateShamanDB
+## SavedVariables: UltimateShamanDB, EskyBeaconDB
 
 # Interface 16001 = World of Warcraft: Forever client (same as Ultimate Combat).
 # Class module of Ultimate Combat, built the same way as Ultimate Warrior:
@@ -23,3 +23,4 @@ Modules\Imbues.lua
 Modules\Totems.lua
 Modules\WheelCast.lua
 Modules\Settings.lua
+EskyBeacon.lua

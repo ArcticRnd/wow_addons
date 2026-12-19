@@ -66,3 +66,7 @@ Automatic moos use the same trick as BuffTap and Buff Thanks: the emote is fired
 - Also ships inside [Esky](../Esky/) as a module.
 
 Tested in a Lua stub harness only, not in game yet. If a cow goes unmooed, `/cow debug` will tell you why.
+
+## Esky check
+
+If Esky itself isn't loaded, this addon answers the hidden "who's running Esky?" check from your guild or group: it whispers the asker, as a hidden addon message, which of these addons you have on and their versions. Nothing shows in chat, and it never speaks first. `/eskyshare off` stops it answering, `/eskyshare on` turns it back on.

@@ -2,9 +2,11 @@
 ## Title: Kills To Level
 ## Notes: Adds "Kills to level: N" to mob tooltips. Learns XP per kill as you go.
 ## Author: Myst Demeanour
-## Version: 1.1.0
+## Version: 1.1.1
 ## SavedVariablesPerCharacter: KillsToLevelDB
 ## Category: Quests
 ## IconTexture: Interface\Icons\XP_Icon
+## SavedVariables: EskyBeaconDB
 
 KillsToLevel.lua
+EskyBeacon.lua

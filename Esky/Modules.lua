@@ -11,7 +11,7 @@
 local _, Esky = ...
 
 Esky:Define("PewMeter", {
-    title = "Pew Meter", version = "1.3.0", slash = "/pew",
+    title = "Pew Meter", version = "1.3.1", slash = "/pew",
     icon = "Interface\\Icons\\Spell_Nature_Lightning",
     blurb = "Tiny personal fight meter: DPS, healing, mana and damage taken by ability.",
     sv = { "PewMeterDB" },
@@ -23,7 +23,7 @@ Esky:Define("PewMeter", {
 })
 
 Esky:Define("BuffThanks", {
-    title = "Buff Thanks", version = "1.3.0", slash = "/bth",
+    title = "Buff Thanks", version = "1.3.1", slash = "/bth",
     icon = "Interface\\Icons\\Spell_Holy_WordFortitude",
     blurb = "Thanks kind strangers who buff you, with a message per buff.",
     sv = { "BuffThanksDB" },
@@ -31,7 +31,7 @@ Esky:Define("BuffThanks", {
 })
 
 Esky:Define("GuildRankHighlight", {
-    title = "Guild Rank Highlight", version = "1.3.0", slash = "/grh",
+    title = "Guild Rank Highlight", version = "1.3.1", slash = "/grh",
     icon = "Interface\\Icons\\Achievement_GuildPerk_EverybodysFriend",
     blurb = "Colours guildies' nameplates by guild rank.",
     sv = { "GuildRankHighlightDB" },
@@ -39,7 +39,7 @@ Esky:Define("GuildRankHighlight", {
 })
 
 Esky:Define("KillsToLevel", {
-    title = "Kills To Level", version = "1.1.0", slash = "/ktl",
+    title = "Kills To Level", version = "1.1.1", slash = "/ktl",
     icon = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",
     blurb = "Adds \"Kills to level: N\" to mob tooltips.",
     svChar = { "KillsToLevelDB" },
@@ -50,7 +50,7 @@ Esky:Define("KillsToLevel", {
 })
 
 Esky:Define("RageAdvisor", {
-    title = "Rage Advisor", version = "1.1.0", slash = "/ra",
+    title = "Rage Advisor", version = "1.1.1", slash = "/ra",
     icon = "Interface\\Icons\\Ability_Warrior_InnerRage",
     blurb = "Tells warriors which button to smash right now.",
     sv = { "RageAdvisorDB" },
@@ -59,7 +59,7 @@ Esky:Define("RageAdvisor", {
 })
 
 Esky:Define("GoblinGrind", {
-    title = "Goblin Grind", version = "1.4.0", slash = "/grind",
+    title = "Goblin Grind", version = "1.4.1", slash = "/grind",
     icon = "Interface\\Icons\\INV_Misc_Coin_02",
     blurb = "Crafting profit and the cheapest skill-ups, priced by Auctionator.",
     sv = { "GoblinGrindDB" }, svChar = { "GoblinGrindCharDB" },
@@ -68,7 +68,7 @@ Esky:Define("GoblinGrind", {
 })
 
 Esky:Define("LootCount", {
-    title = "Loot Count", version = "1.0.0", slash = "/lcount",
+    title = "Loot Count", version = "1.0.1", slash = "/lcount",
     icon = "Interface\\Icons\\INV_Misc_Bag_10",
     blurb = "Adds your new total to loot lines: [Light Leather]x2 (22).",
     sv = { "LootCountDB" },
@@ -81,7 +81,7 @@ Esky:Define("LootCount", {
 })
 
 Esky:Define("EmoteRoulette", {
-    title = "Emote Roulette", version = "1.1.0", slash = "/emo",
+    title = "Emote Roulette", version = "1.1.1", slash = "/emo",
     icon = "Interface\\Icons\\Spell_Magic_PolymorphChicken",
     blurb = "A button per mood that fires a random emote at your friendly target.",
     sv = { "EmoteRouletteDB" },
@@ -89,7 +89,7 @@ Esky:Define("EmoteRoulette", {
 })
 
 Esky:Define("TidyBags", {
-    title = "Tidy Bags", version = "2.0.2", slash = "/tidy",
+    title = "Tidy Bags", version = "2.0.3", slash = "/tidy",
     icon = "Interface\\Icons\\INV_Misc_Bag_08",
     blurb = "Sorts your Bagnon or Baganator bags and bank every time you open them, junk and food lowest first.",
     sv = { "TidyBagsDB", "BagnonAutoSortDB" },
@@ -108,7 +108,7 @@ Esky:Define("TidyBags", {
 })
 
 Esky:Define("HowNowBrownCow", {
-    title = "How Now Brown Cow", version = "1.1.0", slash = "/cow",
+    title = "How Now Brown Cow", version = "1.1.1", slash = "/cow",
     icon = "Interface\\Icons\\Ability_WarStomp",
     blurb = "Automatically /moo at any Tauren who runs past. Not in towns, combat or instances.",
     sv = { "HowNowBrownCowDB" },
@@ -125,7 +125,7 @@ Esky:Define("HowNowBrownCow", {
 })
 
 Esky:Define("UltimateShaman", {
-    title = "Ultimate Shaman", version = "0.2.0", slash = "/ush",
+    title = "Ultimate Shaman", version = "0.2.1", slash = "/ush",
     icon = "Interface\\AddOns\\Esky\\Modules\\UltimateShaman\\Media\\Icon",
     blurb = "Shaman module for Ultimate Combat: alerts, imbue nags, totem timers.",
     sv = { "UltimateShamanDB" },
@@ -134,7 +134,7 @@ Esky:Define("UltimateShaman", {
 })
 
 Esky:Define("UltimateMage", {
-    title = "Ultimate Mage", version = "0.1.0", slash = "/umage",
+    title = "Ultimate Mage", version = "0.1.1", slash = "/umage",
     icon = "Interface\\AddOns\\Esky\\Modules\\UltimateMage\\Media\\Icon",
     blurb = "Mage module for Ultimate Combat: proc alerts, armor nags, pantry, sheep timer.",
     sv = { "UltimateMageDB" },
@@ -143,7 +143,7 @@ Esky:Define("UltimateMage", {
 })
 
 Esky:Define("TallyHo", {
-    title = "Tally Ho", version = "1.1.1", slash = "/tally",
+    title = "Tally Ho", version = "1.1.2", slash = "/tally",
     icon = "Interface\\Icons\\Ability_Tracking",
     blurb = "Hunting list: red X's where your mobs died, loot drop rates, the fastest lap of the spawns and a target-next key.",
     sv = { "TallyHoDB" },

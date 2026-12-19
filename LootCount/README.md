@@ -38,3 +38,7 @@ Works on **WoW Forever** (1.60.1, Interface 16001) and retail Midnight (12.1.7, 
 - **The timing race.** The loot message and the bag update arrive in either order, so a naive "count my bags" is often one short. The addon keeps a snapshot of your bags and a tiny ledger of what's been announced versus what's actually landed, so the number is right whichever one wins.
 - **Midnight restrictions (Forever has them too):** chat text can be "secret" in combat and instances. When it is, the line is left exactly as Blizzard wrote it. No combat log is touched at all.
 - Settings are account wide (`LootCountDB`).
+
+## Esky check
+
+If Esky itself isn't loaded, this addon answers the hidden "who's running Esky?" check from your guild or group: it whispers the asker, as a hidden addon message, which of these addons you have on and their versions. Nothing shows in chat, and it never speaks first. `/eskyshare off` stops it answering, `/eskyshare on` turns it back on.

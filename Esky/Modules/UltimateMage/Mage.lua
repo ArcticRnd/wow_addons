@@ -10,7 +10,7 @@ local ADDON_NAME, ns = ...
 if ns.skip then return end
 local UC = UltimateCombat
 
-local VERSION = "0.1.0"
+local VERSION = "0.1.1"
 
 UC:RegisterClass("MAGE", {
     addon = ADDON_NAME,

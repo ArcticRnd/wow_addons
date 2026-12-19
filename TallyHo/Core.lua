@@ -24,7 +24,7 @@
 local ADDON, ns = ...
 _G.TallyHo = ns
 
-ns.version = "1.1.1"
+ns.version = "1.1.2"
 ns.GOLD = "|cffffd100"
 ns.ICON = "Interface\\AddOns\\TallyHo\\Media\\Icon"
 

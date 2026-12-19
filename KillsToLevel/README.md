@@ -34,3 +34,7 @@ Adds a gold line to attackable mob tooltips: `Kills to level: 37`. Works on **Wo
 - **Midnight restrictions (Forever has them too):** addons can't read the combat log any more, and names or chat text can be hidden ("secret") in combat and in instances. When that happens the addon just skips that kill or tooltip rather than guessing wrong.
 - **Rested XP runs out.** Counts learned while rested will be a bit optimistic once your rested bar is gone. They self correct on the next kill.
 - Data is per character, keyed by mob name.
+
+## Esky check
+
+If Esky itself isn't loaded, this addon answers the hidden "who's running Esky?" check from your guild or group: it whispers the asker, as a hidden addon message, which of these addons you have on and their versions. Nothing shows in chat, and it never speaks first. `/eskyshare off` stops it answering, `/eskyshare on` turns it back on.

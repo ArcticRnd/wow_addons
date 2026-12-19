@@ -2,11 +2,11 @@
 ## Title: |cff69ccf0Ultimate Mage|r
 ## Notes: Class module of Ultimate Combat for Mages in World of Warcraft: Forever: Counterspell and proc alerts, armor and Arcane Intellect nags, conjured food, water and mana gem stock, a Polymorph timer, and scroll the mouse wheel to cast a missing buff.
 ## Author: Myst Demeanour
-## Version: 0.1.0
+## Version: 0.1.1
 ## IconTexture: Interface\AddOns\UltimateMage\Media\Icon
 ## OptionalDeps: UltimateCombat
 ## Group: UltimateCombat
-## SavedVariables: UltimateMageDB
+## SavedVariables: UltimateMageDB, EskyBeaconDB
 
 # Interface 16001 = World of Warcraft: Forever client (same as Ultimate Combat).
 # Class module of Ultimate Combat, built the same way as Ultimate Warrior and
@@ -26,3 +26,4 @@ Modules\Pantry.lua
 Modules\Polymorph.lua
 Modules\WheelCast.lua
 Modules\Settings.lua
+EskyBeacon.lua

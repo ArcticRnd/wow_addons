@@ -2,8 +2,9 @@
 ## Title: Loot Count
 ## Notes: Adds how many you now own to your loot messages: [Light Leather]x2 (22)
 ## Author: Myst Demeanour
-## Version: 1.0.0
-## SavedVariables: LootCountDB
+## Version: 1.0.1
+## SavedVariables: LootCountDB, EskyBeaconDB
 ## IconTexture: Interface\Icons\INV_Misc_Bag_10
 
 LootCount.lua
+EskyBeacon.lua

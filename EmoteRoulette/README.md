@@ -82,3 +82,7 @@ Blizzard gets twitchy about addons emoting and chatting on their own, so this on
 ## Version
 
 1.1.0: the minimap button moved to LibDBIcon. 1.0.0 was tested outside the game only (a Lua stub harness that checks the rolling, macros, no-repeat, friendly target checks, combat deck and settings), so it hasn't met a real gnome yet. If something misbehaves in game, tell me what you clicked and what chat said.
+
+## Esky check
+
+If Esky itself isn't loaded, this addon answers the hidden "who's running Esky?" check from your guild or group: it whispers the asker, as a hidden addon message, which of these addons you have on and their versions. Nothing shows in chat, and it never speaks first. `/eskyshare off` stops it answering, `/eskyshare on` turns it back on.

@@ -2,8 +2,8 @@
 ## Title: Pew Meter
 ## Notes: Tiny personal fight meter: DPS, healing, mana, damage taken and kills, by ability. Just you.
 ## Author: Myst Demeanour
-## Version: 1.3.0
-## SavedVariables: PewMeterDB
+## Version: 1.3.1
+## SavedVariables: PewMeterDB, EskyBeaconDB
 ## OptionalDeps: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0
 ## IconTexture: Interface\Icons\Spell_Nature_Lightning
 
@@ -13,3 +13,4 @@ Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
 Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
 PewMeter.lua
 Config.lua
+EskyBeacon.lua

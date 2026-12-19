@@ -2,9 +2,9 @@
 ## Title: Goblin Grind
 ## Notes: Uses Auctionator prices and your professions to show what makes money and the cheapest way to skill up.
 ## Author: Myst Demeanour
-## Version: 1.4.0
+## Version: 1.4.1
 ## AddonCompartmentFunc: GoblinGrind_OnCompartmentClick
-## SavedVariables: GoblinGrindDB
+## SavedVariables: GoblinGrindDB, EskyBeaconDB
 ## SavedVariablesPerCharacter: GoblinGrindCharDB
 ## OptionalDeps: Auctionator, TradeSkillMaster, LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0
 ## Category: Professions
@@ -17,3 +17,4 @@ Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
 Core.lua
 Window.lua
 Config.lua
+EskyBeacon.lua
