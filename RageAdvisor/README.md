@@ -54,3 +54,7 @@ Each one can be switched off in the settings window. Spells you haven't learnt y
 - Not a warrior? It says so once and sits there looking pretty.
 - If an ability is greyed out in the wrong stance (normal on Forever), the advisor can only spot the "swap stance" case when it has other evidence, such as being able to read target health for Execute or seeing the target start a cast for Pummel.
 - If anything odd happens, `/ra status` dumps what it can see into chat, which makes a bug report very easy.
+
+## Esky check
+
+If Esky itself isn't loaded, this addon answers the hidden "who's running Esky?" check from your guild or group: it whispers the asker, as a hidden addon message, which of these addons you have on and their versions. Nothing shows in chat, and it never speaks first. `/eskyshare off` stops it answering, `/eskyshare on` turns it back on.

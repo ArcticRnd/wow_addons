@@ -2,7 +2,7 @@
 ## Title: Esky
 ## Notes: All of Myst's addons in one folder, packed on ice. Switch each one on or off from /esky.
 ## Author: Myst Demeanour
-## Version: 1.5.4
+## Version: 1.6.1
 ## SavedVariables: EskyDB
 ## SavedVariablesPerCharacter: EskyCharDB
 ## OptionalDeps: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0, Auctionator, TradeSkillMaster, Bagnon, Baganator, UltimateCombat, PewMeter, BuffThanks, GuildRankHighlight, KillsToLevel, RageAdvisor, GoblinGrind, LootCount, EmoteRoulette, BagnonAutoSort, TidyBags, HowNowBrownCow, UltimateShaman, UltimateMage, TallyHo

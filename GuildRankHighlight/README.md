@@ -32,3 +32,7 @@ Puts a coloured border and a `<Rank>` tag on the nameplates of nearby guild memb
 - **Range:** "nearby" means nameplate range (the `nameplateMaxDistance` CVar, roughly 40 to 60 yards).
 - **Same faction only** for friendly plates, but that is your whole guild anyway.
 - **WoW Forever:** same features and settings. Friendly plates are hidden from addons inside instances there too, and the secret values rules from Midnight apply. The config window and minimap button don't rely on Blizzard's Settings API, so they work there even if the options panel doesn't.
+
+## Esky check
+
+If Esky itself isn't loaded, this addon answers the hidden "who's running Esky?" check from your guild or group: it whispers the asker, as a hidden addon message, which of these addons you have on and their versions. Nothing shows in chat, and it never speaks first. `/eskyshare off` stops it answering, `/eskyshare on` turns it back on.

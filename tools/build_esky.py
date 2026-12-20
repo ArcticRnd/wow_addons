@@ -49,6 +49,8 @@ def toc_files(name):
         rel = line.replace("\\", "/")
         if rel.lower().startswith("libs/"):
             continue
+        if rel == "EskyBeacon.lua":   # Esky answers the who-check itself
+            continue
         if not rel.endswith(".lua"):
             sys.exit(f"{name}: don't know how to pack {rel}")
         files.append(rel)

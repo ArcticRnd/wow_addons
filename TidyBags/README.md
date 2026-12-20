@@ -68,3 +68,7 @@ Two stacks of the same item are never swapped with each other (the game would me
 
 - Settings are account wide (`TidyBagsDB`, copied from `BagnonAutoSortDB` the first time).
 - Built against Bagnon 12.1.x and Baganator 848. If a future version renames its insides, Tidy Bags says so in chat and goes to sleep rather than throwing errors.
+
+## Esky check
+
+If Esky itself isn't loaded, this addon answers the hidden "who's running Esky?" check from your guild or group: it whispers the asker, as a hidden addon message, which of these addons you have on and their versions. Nothing shows in chat, and it never speaks first. `/eskyshare off` stops it answering, `/eskyshare on` turns it back on.

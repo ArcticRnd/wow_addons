@@ -102,3 +102,7 @@ Under **Key Bindings > AddOns > Tally Ho**: Target the next mob on the list, Add
 - **1.1.0:** minimap X's work out distances from the map's size in yards instead of the world position (likely why they never showed on WoW Forever), and learn the size by walking if the game won't say. The in range alert scans every nameplate twice a second instead of only catching the moment one appears, re-alerts when your target dies, and warns when enemy nameplates are off. New `/tally debug`.
 - **1.0.0:** first release.
 - Saved in `TallyHoDB`.
+
+## Esky check
+
+If Esky itself isn't loaded, this addon answers the hidden "who's running Esky?" check from your guild or group: it whispers the asker, as a hidden addon message, which of these addons you have on and their versions. Nothing shows in chat, and it never speaks first. `/eskyshare off` stops it answering, `/eskyshare on` turns it back on.

@@ -2,7 +2,7 @@
 
 Some random priest just slapped Fortitude on you while you were running past? Manners matter. Buff Thanks notices when a player **outside your party or raid** buffs you and thanks them for you, so you can keep looking busy and important.
 
-Version 1.3.0. Works on retail (Midnight, 12.x) and WoW Forever from the same folder.
+Version 1.3.1. Works on retail (Midnight, 12.x) and WoW Forever from the same folder.
 
 ## Install
 
@@ -78,3 +78,7 @@ Open with `/bth`, the minimap button, the AddOn compartment (retail), or Esc > O
 - **Held popups:** popups held back during combat show up when it ends, unless the fight took over 5 minutes, because "thanks for that buff ten minutes ago" is just weird.
 - **Buffs you already had when you logged in or zoned** don't count, so you won't thank a whole raid for buffs you got yesterday.
 - **Your own group** doesn't get thanked unless you tick that option. They're contractually obliged to buff you anyway.
+
+## Esky check
+
+If Esky itself isn't loaded, this addon answers the hidden "who's running Esky?" check from your guild or group: it whispers the asker, as a hidden addon message, which of these addons you have on and their versions. Nothing shows in chat, and it never speaks first. `/eskyshare off` stops it answering, `/eskyshare on` turns it back on.

@@ -17,6 +17,9 @@
 --
 -- And it notices when Esky itself has been updated, and lists which modules
 -- changed version since last time.
+--
+-- It also answers a "who's running Esky?" check, so the person who makes Esky
+-- can see which versions and modules are out there. See "Who's on Esky" below.
 
 local ADDON, Esky = ...
 
@@ -201,10 +204,88 @@ local function Hello(channel)
     Send("H", channel)
 end
 
+-------------------------------------------------------------------------------
+-- Who's on Esky: answering a version check
+-------------------------------------------------------------------------------
+-- Anyone can ask "who's running Esky?" in guild or group chat with a hidden
+-- "Q1" message. Every Esky answers the asker alone, by hidden whisper, after a
+-- short random wait so a big guild doesn't all answer at once:
+--   W1:<Esky version>:<client interface>:<part>/<parts>:<Key=State,...>
+-- States: R running, S the standalone is running instead (then its version
+-- follows, S1.0.0), O off, N needs its host addon, C other class, X not on
+-- this client, E broke while loading. Long lists are split into parts so each
+-- message stays under the game's 255 character limit.
+-- /esky share off answers with the version only; the module list is then "-".
+
+local STATE_CODE = { running = "R", standalone = "S", off = "O", nohost = "N",
+    class = "C", noclient = "X", error = "E" }
+
+function Esky.Sharing() return not (EskyDB and EskyDB.share == false) end
+
+-- This character's modules, as the who-check answer lists them.
+function Esky.WhoEntries()
+    local list = {}
+    for _, key in ipairs(Esky.order) do
+        local m = Esky.modules[key]
+        local code = STATE_CODE[m.state] or "?"
+        if code == "S" then code = "S" .. (Esky:StandaloneVersion(key) or "") end
+        list[#list + 1] = key .. "=" .. code
+    end
+    return list
+end
+
+local MAX_LEN = 250
+
+function Esky.WhoMessages()
+    local iface = GetBuildInfo and tonumber((select(4, GetBuildInfo()))) or 0
+    local head = "W" .. PROTO .. ":" .. Esky.version .. ":" .. iface .. ":"
+    local chunks, cur = {}, ""
+    local entries = Esky.Sharing() and Esky.WhoEntries() or { "-" }
+    for _, e in ipairs(entries) do
+        if cur ~= "" and #head + 6 + #cur + 1 + #e > MAX_LEN then
+            chunks[#chunks + 1] = cur
+            cur = ""
+        end
+        cur = (cur == "" and e) or (cur .. "," .. e)
+    end
+    chunks[#chunks + 1] = cur
+    local out = {}
+    for i, c in ipairs(chunks) do out[i] = head .. i .. "/" .. #chunks .. ":" .. c end
+    return out
+end
+
+local answeredAt = {}   -- asker -> GetTime() we last answered them
+local recent = {}       -- GetTime() of our last few answers, to anyone
+
+local function AnswerWho(asker)
+    if not sendRaw then return end
+    local now = GetTime()
+    if answeredAt[asker] and now - answeredAt[asker] < 30 then return end
+    -- Never more than 5 answers a minute, however many people ask.
+    local n = 0
+    for _, t in ipairs(recent) do if now - t < 60 then n = n + 1 end end
+    if n >= 5 then return end
+    answeredAt[asker] = now
+    table.insert(recent, 1, now)
+    recent[6] = nil
+    After(0.5 + math.random() * 4, function()
+        for i, body in ipairs(Esky.WhoMessages()) do
+            After((i - 1) * 0.4, function() pcall(sendRaw, COMM, body, "WHISPER", asker) end)
+        end
+    end)
+end
+
+local ASK_CHANNELS = { GUILD = true, PARTY = true, RAID = true, INSTANCE_CHAT = true, WHISPER = true }
+
 local function OnMessage(text, channel, sender)
     if type(text) ~= "string" or type(sender) ~= "string" then return end
     local me = UnitName("player")
     if sender:match("^[^%-]+") == me then return end
+    local q = text:match("^Q(%d+)")
+    if q then
+        if q == PROTO and ASK_CHANNELS[channel] then AnswerWho(sender) end
+        return
+    end
     local kind, proto, v = text:match("^([HV])(%d+):(%S+)$")
     if not kind or proto ~= PROTO or not Sane(v) then return end
 
@@ -309,6 +390,18 @@ function Esky.PrintVersions(arg)
     end
     Esky.Print(GREY .. "Esky learns about newer versions from other Esky users in your guild and group. " ..
         "/esky version forget clears a reminder.|r")
+end
+
+-- /esky share on|off: whether a version check gets your module list too.
+function Esky.SetSharing(arg)
+    if arg == "on" or arg == "off" then EskyDB.share = (arg == "on") end
+    if Esky.Sharing() then
+        Esky.Print("when someone checks who's running Esky, you answer with your version and which " ..
+            "modules you have on. /esky share off to send the version only.")
+    else
+        Esky.Print("when someone checks who's running Esky, you answer with your version only. " ..
+            "/esky share on to include your modules.")
+    end
 end
 
 -------------------------------------------------------------------------------

@@ -72,3 +72,7 @@ Each profession you open is remembered for that character, so `/grind` shows the
 - WoW Forever's beta has a known bug where saved settings sometimes reset on reload. If your cached professions vanish, just open the profession windows again.
 - Already using **SkillUp Forever**? It does exact-threshold levelling routes. Goblin Grind is the profit-first sidekick; they get along fine because Goblin Grind is its own window and doesn't touch the Professions frame.
 - Something odd? `/grind status` dumps what it can see into chat.
+
+## Esky check
+
+If Esky itself isn't loaded, this addon answers the hidden "who's running Esky?" check from your guild or group: it whispers the asker, as a hidden addon message, which of these addons you have on and their versions. Nothing shows in chat, and it never speaks first. `/eskyshare off` stops it answering, `/eskyshare on` turns it back on.

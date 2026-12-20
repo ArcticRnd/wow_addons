@@ -2,8 +2,8 @@
 ## Title: Tally Ho
 ## Notes: Hunt a list of mobs: red X's where they died, loot drop rates, the fastest lap of the spawns, and a key that targets the next one.
 ## Author: Myst Demeanour
-## Version: 1.1.1
-## SavedVariables: TallyHoDB
+## Version: 1.1.2
+## SavedVariables: TallyHoDB, EskyBeaconDB
 ## OptionalDeps: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0
 ## IconTexture: Interface\AddOns\TallyHo\Media\Icon
 
@@ -14,3 +14,4 @@ Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
 Core.lua
 Pins.lua
 Window.lua
+EskyBeacon.lua

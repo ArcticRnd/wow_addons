@@ -24,7 +24,7 @@ local _, Esky = ... Esky:AddFile("TallyHo", function(...) -- Tally Ho: hunt a li
 local ADDON, ns = ...
 _G.TallyHo = ns
 
-ns.version = "1.1.1"
+ns.version = "1.1.2"
 ns.GOLD = "|cffffd100"
 ns.ICON = "Interface\\AddOns\\Esky\\Modules\\TallyHo\\Media\\Icon"
 

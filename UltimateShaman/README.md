@@ -64,3 +64,7 @@ Copy the `UltimateShaman` folder into `World of Warcraft\_forever_\Interface\Add
 v0.2.0. Tested only outside the game: the real Ultimate Combat 0.5.2-beta core plus this addon, loaded in a Lua 5.1 harness with stubbed WoW API (all scenarios pass, including hidden "secret" values). Not yet tried in game, so spell IDs for Forever-only spells (Water Shield, Maelstrom Weapon, Rage of the Farseer) are matched by name as a fallback. `/ush check` will tell you what it found.
 
 English only for now; other client languages see English text with their own spell names.
+
+## Esky check
+
+If Esky itself isn't loaded, this addon answers the hidden "who's running Esky?" check from your guild or group: it whispers the asker, as a hidden addon message, which of these addons you have on and their versions. Nothing shows in chat, and it never speaks first. `/eskyshare off` stops it answering, `/eskyshare on` turns it back on.

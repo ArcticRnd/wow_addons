@@ -82,3 +82,7 @@ The minimap button is a proper **LibDBIcon** button (LibDataBroker launcher), so
 - **Light as a feather.** No per-frame updates at all. It ticks twice a second only while you're in combat and reads the meter a couple of times after each fight.
 - Settings are account wide (`PewMeterDB`), best DPS is kept per character.
 - Only tested outside the game so far, against a pretend version of Blizzard's meter. Tell me what explodes.
+
+## Esky check
+
+If Esky itself isn't loaded, this addon answers the hidden "who's running Esky?" check from your guild or group: it whispers the asker, as a hidden addon message, which of these addons you have on and their versions. Nothing shows in chat, and it never speaks first. `/eskyshare off` stops it answering, `/eskyshare on` turns it back on.

@@ -2,9 +2,10 @@
 ## Title: How Now Brown Cow
 ## Notes: Automatically /moo at any Tauren who runs past. Not in towns, combat or instances. Tauren moo back when mooed at.
 ## Author: Myst Demeanour
-## Version: 1.1.0
-## SavedVariables: HowNowBrownCowDB
+## Version: 1.1.1
+## SavedVariables: HowNowBrownCowDB, EskyBeaconDB
 ## Category: Social
 ## IconTexture: Interface\Icons\Ability_WarStomp
 
 HowNowBrownCow.lua
+EskyBeacon.lua

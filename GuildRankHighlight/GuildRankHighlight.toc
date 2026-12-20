@@ -2,9 +2,9 @@
 ## Title: Guild Rank Highlight
 ## Notes: Highlights nearby guild members' nameplates, colour coded by guild rank.
 ## Author: Myst Demeanour
-## Version: 1.3.0
+## Version: 1.3.1
 ## AddonCompartmentFunc: GuildRankHighlight_OnCompartmentClick
-## SavedVariables: GuildRankHighlightDB
+## SavedVariables: GuildRankHighlightDB, EskyBeaconDB
 ## OptionalDeps: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0
 ## Category: Social
 ## IconTexture: Interface\Icons\Achievement_GuildPerk_EverybodysFriend
@@ -16,3 +16,4 @@ Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
 Core.lua
 Settings.lua
 Config.lua
+EskyBeacon.lua
