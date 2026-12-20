@@ -20,7 +20,7 @@ local ADDON, Esky = ...
 _G.Esky = Esky
 
 Esky.title = "Esky"
-Esky.version = "1.6.1"
+Esky.version = "1.7.1"
 Esky.modules = {}   -- key -> module
 Esky.order = {}     -- keys, in the order the hub lists them
 

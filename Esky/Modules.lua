@@ -142,6 +142,15 @@ Esky:Define("UltimateMage", {
     settings = "/umage",
 })
 
+Esky:Define("UltimateWarlock", {
+    title = "Ultimate Warlock", version = "0.1.1", slash = "/ulock",
+    icon = "Interface\\AddOns\\Esky\\Modules\\UltimateWarlock\\Media\\Icon",
+    blurb = "Warlock module for Ultimate Combat: demon bar and macros, proc alerts, shard counts, DoT timers.",
+    sv = { "UltimateWarlockDB" },
+    hosts = { "UltimateCombat" }, hostLabel = "Ultimate Combat (WoW Forever)",
+    settings = "/ulock",
+})
+
 Esky:Define("TallyHo", {
     title = "Tally Ho", version = "1.1.2", slash = "/tally",
     icon = "Interface\\Icons\\Ability_Tracking",

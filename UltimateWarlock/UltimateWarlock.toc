@@ -1,0 +1,28 @@
+## Interface: 16001
+## Title: |cff9482c9Ultimate Warlock|r
+## Notes: Class module of Ultimate Combat for Warlocks in World of Warcraft: Forever: a demon bar with attack, stop, stay and mode buttons (and real macros to drag onto your bars), proc and interrupt alerts, armor, soulstone and demon nags, soul shard and healthstone counts, DoT and curse timers, and scroll the mouse wheel to cast what's missing.
+## Author: Myst Demeanour
+## Version: 0.1.1
+## IconTexture: Interface\AddOns\UltimateWarlock\Media\Icon
+## OptionalDeps: UltimateCombat
+## Group: UltimateCombat
+## SavedVariables: UltimateWarlockDB, EskyBeaconDB
+
+# Interface 16001 = World of Warcraft: Forever client (same as Ultimate Combat).
+# Class module of Ultimate Combat, built the same way as Ultimate Warrior,
+# Ultimate Shaman and Ultimate Mage: without Ultimate Combat it only shows a
+# note where to download it, and on other classes it does nothing.
+
+Guard.lua
+Locales.lua
+Changelog.lua
+Warlock.lua
+Stock.lua
+Modules\Alerts.lua
+Modules\Buffs.lua
+Modules\Shards.lua
+Modules\DemonBar.lua
+Modules\Dots.lua
+Modules\WheelCast.lua
+Modules\Settings.lua
+EskyBeacon.lua

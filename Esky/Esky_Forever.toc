@@ -2,10 +2,10 @@
 ## Title: Esky
 ## Notes: All of Myst's addons in one folder, packed on ice. Switch each one on or off from /esky.
 ## Author: Myst Demeanour
-## Version: 1.6.1
+## Version: 1.7.1
 ## SavedVariables: EskyDB
 ## SavedVariablesPerCharacter: EskyCharDB
-## OptionalDeps: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0, Auctionator, TradeSkillMaster, Bagnon, Baganator, UltimateCombat, PewMeter, BuffThanks, GuildRankHighlight, KillsToLevel, RageAdvisor, GoblinGrind, LootCount, EmoteRoulette, BagnonAutoSort, TidyBags, HowNowBrownCow, UltimateShaman, UltimateMage, TallyHo
+## OptionalDeps: LibStub, CallbackHandler-1.0, LibDataBroker-1.1, LibDBIcon-1.0, Auctionator, TradeSkillMaster, Bagnon, Baganator, UltimateCombat, PewMeter, BuffThanks, GuildRankHighlight, KillsToLevel, RageAdvisor, GoblinGrind, LootCount, EmoteRoulette, BagnonAutoSort, TidyBags, HowNowBrownCow, UltimateShaman, UltimateMage, UltimateWarlock, TallyHo
 ## Category: Bundles
 ## IconTexture: Interface\Icons\INV_Box_01
 
@@ -60,6 +60,18 @@ Modules\UltimateMage\Modules\Pantry.lua
 Modules\UltimateMage\Modules\Polymorph.lua
 Modules\UltimateMage\Modules\WheelCast.lua
 Modules\UltimateMage\Modules\Settings.lua
+Modules\UltimateWarlock\Guard.lua
+Modules\UltimateWarlock\Locales.lua
+Modules\UltimateWarlock\Changelog.lua
+Modules\UltimateWarlock\Warlock.lua
+Modules\UltimateWarlock\Stock.lua
+Modules\UltimateWarlock\Modules\Alerts.lua
+Modules\UltimateWarlock\Modules\Buffs.lua
+Modules\UltimateWarlock\Modules\Shards.lua
+Modules\UltimateWarlock\Modules\DemonBar.lua
+Modules\UltimateWarlock\Modules\Dots.lua
+Modules\UltimateWarlock\Modules\WheelCast.lua
+Modules\UltimateWarlock\Modules\Settings.lua
 Modules\TallyHo\Core.lua
 Modules\TallyHo\Pins.lua
 Modules\TallyHo\Window.lua

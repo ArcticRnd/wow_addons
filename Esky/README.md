@@ -2,7 +2,7 @@
 
 All of Myst's addons in one folder, packed on ice. Install one addon, tick the modules you want in one window, and leave the rest at home. The standalone addons still exist and still work on their own; Esky is the "grab the lot" option.
 
-- Version 1.6.1
+- Version 1.7.1
 - Slash: `/esky`
 - Retail (Midnight, interface 120107 / 120200) via `Esky.toc`, WoW Forever (16001) via `Esky_Forever.toc`
 
@@ -22,6 +22,7 @@ All of Myst's addons in one folder, packed on ice. Install one addon, tick the m
 | How Now Brown Cow | `/cow` | | Small Esky panel |
 | Ultimate Shaman | `/ush` | Ultimate Combat (WoW Forever) | Ultimate Combat's settings window |
 | Ultimate Mage | `/umage` | Ultimate Combat (WoW Forever) | Ultimate Combat's settings window |
+| Ultimate Warlock | `/ulock` | Ultimate Combat (WoW Forever) | Ultimate Combat's settings window |
 | Tally Ho | `/tally` | | Its own window |
 
 Each module keeps every slash command it has as a standalone addon.
@@ -101,4 +102,4 @@ Module descriptions (title, slash, saved variables, host addons, class, settings
 
 - Inside Esky every module reports to the game as "Esky". Blocked action messages name Esky, not the module.
 - If the standalone Buff Thanks or Emote Roulette is installed alongside Esky, both declare the same key bindings. They control the same buttons, so set the key once.
-- Ultimate Shaman and Ultimate Mage register with Ultimate Combat under the name "Esky". Nobody has tested that against Ultimate Combat in game yet, so they're the modules most likely to need a tweak.
+- Ultimate Shaman, Ultimate Mage and Ultimate Warlock register with Ultimate Combat under the name "Esky". Nobody has tested that against Ultimate Combat in game yet, so they're the modules most likely to need a tweak.
